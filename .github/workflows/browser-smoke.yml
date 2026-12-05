@@ -137,7 +137,8 @@ jobs:
                 "Будущий сценарий 2030: общество приспосабливается к смешанным технологическим и климатическим переменам.",
                 "В 2027 году заметных событий не произошло. Следующий год может принести новые возможности.",
                 "Школа в вашем районе страны задала планку.",
-                "Веха 7: Школьные годы — характер уже проявляется."
+                "Веха 7: Школьные годы — характер уже проявляется.",
+                "В Гватемале праздник — фиеста патрона — отмечается местным сообществом."
               ].forEach(text => {
                 const p = document.createElement("p");
                 p.textContent = text;
@@ -171,6 +172,9 @@ jobs:
             }
             if (!translatedProbe.includes("Milestone 7")) {
               throw new Error("Biography milestone was not translated: " + translatedProbe);
+            }
+            if (!translatedProbe.includes("feast of the patron saint")) {
+              throw new Error("Regional cultural phrase was not translated: " + translatedProbe);
             }
             await page.locator("#translation-probe").evaluate(el => el.remove());
 
