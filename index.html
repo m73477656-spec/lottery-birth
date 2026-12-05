@@ -5193,8 +5193,8 @@ function renderResult(){
 /* ---------- Trends / Facts / Table (kept lean) ---------- */
 function trendChart(key,A,B,title){
   var W=340,H=180,pl=40,pr=10,pt=12,pb=22,y0=1990,y1=2050;
-  function f(v){return key==="births"?fmt(v,2)+(typeof lang!=="undefined"&&lang==="en"?" million":" млн"):key==="le"?fmt(v,1)+" лет":"$"+fmt(v);}
-  function ft(v){return key==="births"?fmt(v,v<1?2:1):key==="le"?fmt(v):fmt(v/1000,v<10000?1:0)+(typeof lang!=="undefined"&&lang==="en"?"k":"к");}
+  function f(v){var en=(typeof lang!=="undefined"&&lang==="en")||(document.documentElement&&document.documentElement.lang==="en");return key==="births"?fmt(v,2)+(en?" million":" млн"):key==="le"?fmt(v,1)+" лет":"$"+fmt(v);}
+  function ft(v){var en=(typeof lang!=="undefined"&&lang==="en")||(document.documentElement&&document.documentElement.lang==="en");return key==="births"?fmt(v,v<1?2:1):key==="le"?fmt(v):fmt(v/1000,v<10000?1:0)+(en?"k":"к");}
   var a=[],b=[];for(var i=0;i<=y1-y0;i++){a.push(fv(A,key,y0+i));b.push(B?fv(B,key,y0+i):null);}
   var all=a.concat(b.filter(function(v){return v!=null;})),mn=Math.min.apply(null,all),mx=Math.max.apply(null,all),pad=(mx-mn||mx*0.1)*0.12;mn=Math.max(0,mn-pad);mx+=pad;
   if(key==="births"||key==="ppp")mn=Math.max(0,mn*0.65);
@@ -5216,7 +5216,7 @@ function renderTrends(){
   tg.push(A.br>0.8?tag("Рождения растут быстро","good"):A.br>0.2?tag("Рождения растут","good"):A.br<-1.5?tag("Рождения падают быстро","bad"):A.br<-0.5?tag("Рождения снижаются","bad"):tag("Рождения стабильны",""));
   tg.push(A.g>=4?tag("Экономика быстро растёт","good"):A.g>=2?tag("Экономика растёт","good"):A.g>=0?tag("Экономика слабая","bad"):tag("Экономика падает","bad"));
   tg.push(tag(fmt(s25,1)+"% → "+fmt(s50,1)+"% к 2050",s50>s25*1.05?"good":s50<s25*0.9?"bad":""));
-  A.hz.forEach(function(h){tg.push(tag(HZL[h],"bad"));});
+  A.hz.forEach(function(h){var en=(typeof lang!=="undefined"&&lang==="en")||(document.documentElement&&document.documentElement.lang==="en");var hzEn={quake:"Earthquakes",flood:"Floods",storm:"Hurricanes",drought:"Droughts",fire:"Wildfires",conflict:"Conflicts",cold:"Severe winters"};tg.push(tag(en?(hzEn[h]||HZL[h]):HZL[h],"bad"));});
   $("verdict").innerHTML=tg.join("");
   var defs=[["births","Рождения"],["le","Ожидаемая жизнь"],["ppp","Доход на душу"]];
   $("tgrid").innerHTML=defs.map(function(d){var t=trendChart(d[0],A,B,d[1]);return '<div class="tcard"><h3>'+d[1]+'</h3><div class="ro">'+A.name+': '+t.f(fv(A,d[0],2025))+' → '+t.f(fv(A,d[0],2050))+'</div>'+t.svg+'<div class="legend"><span><i style="background:var(--sea)"></i>'+A.name+'</span><span><i style="background:var(--muted)"></i>'+B.name+'</span></div></div>';}).join("");
