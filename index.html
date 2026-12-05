@@ -1493,8 +1493,7 @@ function renderStart(){
       arc={a:previous,b:next,prog:0};
       targetLon=c.lon;auto=false;selected=c;tcIdx=c.i;
       burst(c,css("--accent"),step===hops?22:5);
-      if(step===hops){renderStart();sBirth();var b=$("roll");if(b){b.disabled=false;b.textContent=lang==="en"?"Roll the dice":"Бросить жребий";}renderTrends();return;}
-      if(!life)renderStart();
+      if(step===hops){renderStart();arc={a:previous,b:next,prog:0};sBirth();var b=$("roll");if(b){b.disabled=false;b.textContent=lang==="en"?"Roll the dice":"Бросить жребий";}renderTrends();applyLanguage();return;}
       if(button){button.disabled=true;button.textContent=(lang==="en"?"Drawing ":"Жребий: ")+(step+1)+"/"+hops;}
       previous=next;step++;
       setTimeout(rollHop,Math.max(95,330-step*23));
@@ -4699,6 +4698,8 @@ function renderTable(){
   });
 }
 
+var _renderStartOriginal=renderStart;renderStart=function(){_renderStartOriginal();applyLanguage();};
+var _renderTrendsOriginal=renderTrends;renderTrends=function(){_renderTrendsOriginal();applyLanguage();};
 renderTable();renderFacts();renderTrends();renderStart();
 showView("play");applyLanguage();
 setZoom(1);
