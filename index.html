@@ -1462,9 +1462,9 @@ function translateText(source){
     if(out.indexOf(k)>-1)out=out.split(k).join(EN_TEXT[k]);
   });
   // Normalize common year and milestone constructions after phrase replacements.
-  out=out.replace(/В\\s+(\\d{4})\\s+году/g,"In $1");
-  out=out.replace(/Веха\\s+(\\d+)\\s*:/g,"Milestone $1:");
-  out=out.replace(/Веха\\s*[·]\\s*(\\d+)/g,"Milestone · $1");
+  out=out.replace(/В\s+(\d{4})\s+году/g,"In $1");
+  out=out.replace(/Веха\s+(\d+)\s*:/g,"Milestone $1:");
+  out=out.replace(/Веха\s*[·]\s*(\d+)/g,"Milestone · $1");
   // Translate the remaining Russian words used in event text, profiles and generated descriptions.
   out=out.replace(/[А-Яа-яЁё]+(?:[-’'][А-Яа-яЁё]+)*/g,function(w){
     var key=w.toLowerCase(),v=WORD_EN[key];if(!v)return typeof transliterateName==="function"?transliterateName(w):w;
