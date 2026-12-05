@@ -1510,7 +1510,13 @@ function applyLanguageSubtree(root){
   }
 }
 languageObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
-$("lang").onclick=function(){lang=lang==="ru"?"en":"ru";applyLanguage();};
+$("lang").onclick=function(){
+  lang=lang==="ru"?"en":"ru";
+  if(typeof renderTable==="function")renderTable();
+  if(typeof renderFacts==="function")renderFacts();
+  if(typeof renderTrends==="function")renderTrends();
+  applyLanguage();
+};
 
 function beep(f,d,type,v,slide){
   if(!soundOn||!ac)return;
@@ -3658,9 +3664,18 @@ function safePersonName(value){
   if(typeof lang!=="undefined"&&lang==="en"&&/[А-Яа-яЁё]/.test(raw)){
     // Personal names should always be romanized character-by-character,
     // including mixed Latin/Cyrillic spellings and multi-part names.
+    var original=raw;
     raw=transliterateName(raw);
     raw=raw.replace(/ь/g,"").replace(/Ь/g,"").replace(/ё/gi,function(m){return m==="Ё"?"Yo":"yo";});
-    // Use conventional spellings for common names whose strict transliteration is awkward.
+    // Conventional English/Latin spellings for common regional names.
+    var nameFixes={
+      "Арджун":"Arjun","Рохан":"Rohan","Рахул":"Rahul","Аиша":"Aisha","Кабир":"Kabir","Дев":"Dev",
+      "Мэй":"Mei","Вэй":"Wei","Ли":"Li","Цян":"Qiang","Цзя":"Jia","Сора":"Sora","Хару":"Haru",
+      "Сантьяго":"Santiago","Себастьян":"Sebastian","Ксимена":"Ximena","Химена":"Jimena",
+      "Ннамди":"Nnamdi","Фариха":"Fariha","Танвир":"Tanvir","Нусрат":"Nusrat","Набил":"Nabil",
+      "Олу":"Olu","Фолаке":"Folake","Камилa":"Kamila","Зейн":"Zayn","Зара":"Zara"
+    };
+    if(nameFixes[original])raw=nameFixes[original];
     raw=raw.replace(/Santyago/gi,function(m){return m.charAt(0)==="S"?"Santiago":"santiago";});
     raw=raw.replace(/Sebastyan/gi,function(m){return m.charAt(0)==="S"?"Sebastian":"sebastian";});
   }
