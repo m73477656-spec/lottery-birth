@@ -2024,7 +2024,7 @@ function countryInfo(c){
   var status=c.status==="observer"?"Государство-наблюдатель ООН":c.status==="special"?(c.iso==="XKX"?"Частично признанное государство":"Особый международный статус"):"Государство — член ООН";
   var source=c.dataSource==="modeled"?"Демографические показатели смоделированы":"Базовые показатели округлены";
   return '<div class="kv"><div><small>Шанс</small><b>1 из '+fmt(Math.round(oneIn(c)))+'</b></div><div><small>Жизнь</small><b>'+fmt(c.le)+' лет</b></div><div><small>ВВП/душу</small><b>'+money(c.ppp)+'</b></div></div>'+
-    '<div class="tags"><span class="tag sea">'+c.region+'</span><span class="tag">'+status+'</span><span class="tag '+(c.br>0.3?"good":c.br<-0.3?"bad":"")+'">рождения '+(c.br>0?"+":"")+fmt(c.br,1)+'%/г</span>'+c.hz.map(function(h){return '<span class="tag bad">'+HZL[h]+'</span>';}).join("")+'</div>'+
+    '<div class="tags"><span class="tag sea">'+c.region+'</span><span class="tag">'+status+'</span><span class="tag '+(c.br>0.3?"good":c.br<-0.3?"bad":"")+'">рождения '+(c.br>0?"+":"")+fmt(c.br,1)+(typeof lang!=="undefined"&&lang==="en"?"%/yr":"%/г")+'</span>'+c.hz.map(function(h){return '<span class="tag bad">'+HZL[h]+'</span>';}).join("")+'</div>'+
     '<p class="note">'+safeText(source)+(c.capital?' · Столица: '+safeText(c.capital):'')+'.</p>';
 }
 function choose(c,spin){
@@ -3656,8 +3656,13 @@ function transliterateName(value){
 function safePersonName(value){
   var raw=String(value==null?"":value);
   if(typeof lang!=="undefined"&&lang==="en"&&/[А-Яа-яЁё]/.test(raw)){
-    if(typeof translateText==="function")raw=translateText(raw);
-    if(/[А-Яа-яЁё]/.test(raw)&&raw.trim().indexOf(" ")===-1)raw=transliterateName(raw);
+    // Personal names should always be romanized character-by-character,
+    // including mixed Latin/Cyrillic spellings and multi-part names.
+    raw=transliterateName(raw);
+    raw=raw.replace(/ь/g,"").replace(/Ь/g,"").replace(/ё/gi,function(m){return m==="Ё"?"Yo":"yo";});
+    // Use conventional spellings for common names whose strict transliteration is awkward.
+    raw=raw.replace(/Santyago/gi,function(m){return m.charAt(0)==="S"?"Santiago":"santiago";});
+    raw=raw.replace(/Sebastyan/gi,function(m){return m.charAt(0)==="S"?"Sebastian":"sebastian";});
   }
   return raw.replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});
 }
