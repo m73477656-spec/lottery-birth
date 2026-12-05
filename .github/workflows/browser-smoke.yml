@@ -176,6 +176,9 @@ jobs:
             if (!translatedProbe.includes("feast of the patron saint")) {
               throw new Error("Regional cultural phrase was not translated: " + translatedProbe);
             }
+            if (!translatedProbe.includes("In Guatemala, the feast of the patron saint is celebrated by the local community.")) {
+              throw new Error("Regional cultural sentence is not natural English: " + translatedProbe);
+            }
             await page.locator("#translation-probe").evaluate(el => el.remove());
 
             // A reload must preserve English, not silently revert to Russian.
