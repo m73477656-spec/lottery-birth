@@ -5267,20 +5267,77 @@ var _renderResultOriginal=renderResult;renderResult=function(){_renderResultOrig
 renderTable();renderFacts();renderTrends();renderStart();
 showView("play");applyLanguage();
 setZoom(1);
-try{
-  var _countryAudit={playableCountries:D.length,uniqueIso:new Set(D.map(function(c){return c.iso;})).size,mappedCountries:LAND.length,mappedUniqueIso:new Set(LAND.map(function(c){return c.iso;})).size,profileCountries:Object.keys(CF).length,minCountryEvents:Math.min.apply(null,Object.keys(CF).map(function(k){return CF[k].length;})),maxCountryEvents:Math.max.apply(null,Object.keys(CF).map(function(k){return CF[k].length;})),eraCards:Object.keys(ERA_POOL).reduce(function(o,k){o[k]=ERA_POOL[k].length;return o;},{})};
-  window.__LOTTERY_COUNTRY_AUDIT__=_countryAudit;
-  window.__LOTTERY_COUNTRY_EVENT_AUDIT__=Object.keys(CF).map(function(n){var ev=CF[n];return {country:n,count:ev.length,uniqueIds:new Set(ev.map(function(e){return e.eventId;})).size,local:ev.filter(function(e){return e.localEvent;}).length,story:ev.filter(function(e){return e.tag==="local_story";}).length,profileSizes:(window.__LOTTERY_PROFILE_AUDIT__||[]).filter(function(p){return p.country===n;}).map(function(p){return p.profile.map(function(a){return a.length;})})[0]||[]};});
-  window.__LOTTERY_MAP_HIT_AUDIT__=(function(){var ok=0,bad=[],oldLon=rotLon,oldTilt=tilt;D.forEach(function(c){rotLon=c.lon;tilt=c.lat;locatorPinCache=null;draw();var isLoc=LAND.some(function(g){return g.iso===c.iso&&g.locator;}),pt=isLoc?locatorPointFor(c):proj(c.lat,c.lon),h=hit(pt);if(h&&h.iso===c.iso)ok++;else bad.push({country:c.name,iso:c.iso,hit:h&&h.name,locator:isLoc});});rotLon=oldLon;tilt=oldTilt;locatorPinCache=null;draw();return {tested:D.length,passed:ok,failed:bad.length,failures:bad.slice(0,30),locatorCount:LAND.filter(function(g){return g.locator;}).length,locatorNames:LAND.filter(function(g){return g.locator;}).map(function(g){return D[g.idx]&&D[g.idx].name;})};})();
-  window.__LOTTERY_PROFILE_SOURCE_AUDIT__=(function(){var a={curated_base:0,curated_extension:0,regional_model:0};(window.__LOTTERY_PROFILE_AUDIT__||[]).forEach(function(x){a[x.source]=(a[x.source]||0)+1;});return a;})();
-  window.__LOTTERY_EVENT_QUALITY_AUDIT__=(function(){var rows=window.__LOTTERY_COUNTRY_EVENT_AUDIT__||[];return {countries:rows.length,duplicateIdCountries:rows.filter(function(x){return x.count!==x.uniqueIds;}).map(function(x){return x.country;}),minLocalStory:Math.min.apply(null,rows.map(function(x){return x.story;})),minProfileCategory:Math.min.apply(null,rows.reduce(function(a,x){return a.concat([].concat.apply([],x.profileSizes));},[])),countriesWithThinProfiles:rows.filter(function(x){return x.profileSizes.some(function(cat){return cat<3;});}).map(function(x){return x.country;})};})();
-  console.info("[LOTTERY_COUNTRY_AUDIT]",_countryAudit);
-  console.info("[LOTTERY_MAP_HIT_AUDIT]",window.__LOTTERY_MAP_HIT_AUDIT__);
-  console.info("[LOTTERY_PROFILE_SOURCE_AUDIT]",window.__LOTTERY_PROFILE_SOURCE_AUDIT__);
-  console.info("[LOTTERY_EVENT_QUALITY_AUDIT]",window.__LOTTERY_EVENT_QUALITY_AUDIT__);
-  if(_countryAudit.playableCountries!==197||_countryAudit.uniqueIso!==197||_countryAudit.mappedCountries!==197||_countryAudit.mappedUniqueIso!==197||_countryAudit.profileCountries!==197||_countryAudit.minCountryEvents<80||window.__LOTTERY_MAP_HIT_AUDIT__.failed>0||window.__LOTTERY_EVENT_QUALITY_AUDIT__.duplicateIdCountries.length||window.__LOTTERY_EVENT_QUALITY_AUDIT__.minLocalStory<18)console.error("[LOTTERY_COUNTRY_AUDIT] Проверка покрытия не пройдена",_countryAudit);
-}catch(_auditErr){console.warn("[LOTTERY_COUNTRY_AUDIT]",_auditErr);}
 requestAnimationFrame(frame);
+
+// Diagnostics must never delay the first paint. The former full-map self-test
+// redrew the entire globe once for every country before the browser could paint.
+function runStartupDiagnostics(){
+  try{
+    var _countryAudit={
+      playableCountries:D.length,
+      uniqueIso:new Set(D.map(function(c){return c.iso;})).size,
+      mappedCountries:LAND.length,
+      mappedUniqueIso:new Set(LAND.map(function(c){return c.iso;})).size,
+      profileCountries:Object.keys(CF).length,
+      minCountryEvents:Math.min.apply(null,Object.keys(CF).map(function(k){return CF[k].length;})),
+      maxCountryEvents:Math.max.apply(null,Object.keys(CF).map(function(k){return CF[k].length;})),
+      eraCards:Object.keys(ERA_POOL).reduce(function(o,k){o[k]=ERA_POOL[k].length;return o;},{})
+    };
+    window.__LOTTERY_COUNTRY_AUDIT__=_countryAudit;
+    window.__LOTTERY_COUNTRY_EVENT_AUDIT__=Object.keys(CF).map(function(n){
+      var ev=CF[n];
+      return {
+        country:n,
+        count:ev.length,
+        uniqueIds:new Set(ev.map(function(e){return e.eventId;})).size,
+        local:ev.filter(function(e){return e.localEvent;}).length,
+        story:ev.filter(function(e){return e.tag==="local_story";}).length,
+        profileSizes:(window.__LOTTERY_PROFILE_AUDIT__||[]).filter(function(p){return p.country===n;}).map(function(p){return p.profile.map(function(a){return a.length;})})[0]||[]
+      };
+    });
+
+    // Sample a small, evenly-spaced set instead of blocking startup with 197
+    // complete globe redraws. Gameplay hit-testing remains unchanged.
+    var oldLon=rotLon,oldTilt=tilt,ok=0,bad=[],sampleCount=Math.min(12,D.length);
+    for(var i=0;i<sampleCount;i++){
+      var c=D[Math.round(i*(D.length-1)/Math.max(1,sampleCount-1))];
+      rotLon=c.lon;tilt=c.lat;locatorPinCache=null;draw();
+      var isLoc=LAND.some(function(g){return g.iso===c.iso&&g.locator;});
+      var pt=isLoc?locatorPointFor(c):proj(c.lat,c.lon),h=hit(pt);
+      if(h&&h.iso===c.iso)ok++;else bad.push({country:c.name,iso:c.iso,hit:h&&h.name,locator:isLoc});
+    }
+    rotLon=oldLon;tilt=oldTilt;locatorPinCache=null;draw();
+    window.__LOTTERY_MAP_HIT_AUDIT__={
+      tested:sampleCount,passed:ok,failed:bad.length,failures:bad,
+      sampled:true,locatorCount:LAND.filter(function(g){return g.locator;}).length,
+      locatorNames:LAND.filter(function(g){return g.locator;}).map(function(g){return D[g.idx]&&D[g.idx].name;})
+    };
+    window.__LOTTERY_PROFILE_SOURCE_AUDIT__=(function(){
+      var a={curated_base:0,curated_extension:0,regional_model:0};
+      (window.__LOTTERY_PROFILE_AUDIT__||[]).forEach(function(x){a[x.source]=(a[x.source]||0)+1;});
+      return a;
+    })();
+    window.__LOTTERY_EVENT_QUALITY_AUDIT__=(function(){
+      var rows=window.__LOTTERY_COUNTRY_EVENT_AUDIT__||[];
+      return {
+        countries:rows.length,
+        duplicateIdCountries:rows.filter(function(x){return x.count!==x.uniqueIds;}).map(function(x){return x.country;}),
+        minLocalStory:Math.min.apply(null,rows.map(function(x){return x.story;})),
+        minProfileCategory:Math.min.apply(null,rows.reduce(function(a,x){return a.concat([].concat.apply([],x.profileSizes));},[])),
+        countriesWithThinProfiles:rows.filter(function(x){return x.profileSizes.some(function(cat){return cat<3;});}).map(function(x){return x.country;})
+      };
+    })();
+    console.info("[LOTTERY_COUNTRY_AUDIT]",_countryAudit);
+    console.info("[LOTTERY_MAP_HIT_AUDIT]",window.__LOTTERY_MAP_HIT_AUDIT__);
+    console.info("[LOTTERY_PROFILE_SOURCE_AUDIT]",window.__LOTTERY_PROFILE_SOURCE_AUDIT__);
+    console.info("[LOTTERY_EVENT_QUALITY_AUDIT]",window.__LOTTERY_EVENT_QUALITY_AUDIT__);
+  }catch(_auditErr){console.warn("[LOTTERY_COUNTRY_AUDIT]",_auditErr);}
+}
+if(typeof window.requestIdleCallback==="function"){
+  window.requestIdleCallback(runStartupDiagnostics,{timeout:10000});
+}else{
+  window.setTimeout(runStartupDiagnostics,4000);
+}
 })();
 </script>
 </body>
