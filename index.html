@@ -1336,6 +1336,11 @@ Object.assign(EN_TEXT,{
 "Ниа":"Nia","Ннамди":"Nnamdi","Аня":"Anya","Дев":"Dev","Зейн":"Zayn","Зара":"Zara",
 "Фариха":"Fariha","Танвир":"Tanvir","Набил":"Nabil","Нусрат":"Nusrat"
 });
+Object.assign(EN_TEXT,{
+"Начало вашей истории — семья с низким доходом, сельская / малая городская среда.":"The beginning of your story — a low-income family in a rural or small-town environment.",
+"Семья с низким доходом":"Low-income family","Рабочая семья":"Working-class family","Средний класс":"Middle-class family","Обеспеченная семья":"Affluent family",
+"Низким доходом":"low income","низким доходом":"low income"
+});
 var ISO2_BY_3=("AFG:AF ALB:AL DZA:DZ ASM:AS AND:AD AGO:AO AIA:AI ATA:AQ ATG:AG ARG:AR ARM:AM ABW:AW AUS:AU AUT:AT AZE:AZ BHS:BS BHR:BH BGD:BD BRB:BB BLR:BY BEL:BE BLZ:BZ BEN:BJ BMU:BM BTN:BT BOL:BO BES:BQ BIH:BA BWA:BW BVT:BV BRA:BR IOT:IO BRN:BN BGR:BG BFA:BF BDI:BI CPV:CV KHM:KH CMR:CM CAN:CA CYM:KY CAF:CF TCD:TD CHL:CL CHN:CN CXR:CX CCK:CC COL:CO COM:KM COG:CG COD:CD COK:CK CRI:CR CIV:CI HRV:HR CUB:CU CUW:CW CYP:CY CZE:CZ DNK:DK DJI:DJ DMA:DM DOM:DO ECU:EC EGY:EG SLV:SV GNQ:GQ ERI:ER EST:EE SWZ:SZ ETH:ET FLK:FK FRO:FO FJI:FJ FIN:FI FRA:FR GUF:GF PYF:PF ATF:TF GAB:GA GMB:GM GEO:GE DEU:DE GHA:GH GIB:GI GRC:GR GRL:GL GRD:GD GLP:GP GUM:GU GTM:GT GGY:GG GIN:GN GNB:GW GUY:GY HTI:HT HMD:HM VAT:VA HND:HN HKG:HK HUN:HU ISL:IS IND:IN IDN:ID IRN:IR IRQ:IQ IRL:IE IMN:IM ISR:IL ITA:IT JAM:JM JPN:JP JEY:JE JOR:JO KAZ:KZ KEN:KE KIR:KI PRK:KP KOR:KR KWT:KW KGZ:KG LAO:LA LVA:LV LBN:LB LSO:LS LBR:LR LBY:LY LIE:LI LTU:LT LUX:LU MAC:MO MDG:MG MWI:MW MYS:MY MDV:MV MLI:ML MLT:MT MHL:MH MTQ:MQ MRT:MR MUS:MU MYT:YT MEX:MX FSM:FM MDA:MD MCO:MC MNG:MN MNE:ME MSR:MS MAR:MA MOZ:MZ MMR:MM NAM:NA NRU:NR NPL:NP NLD:NL NCL:NC NZL:NZ NIC:NI NER:NE NGA:NG NIU:NU NFK:NF MKD:MK MNP:MP NOR:NO OMN:OM PAK:PK PLW:PW PSE:PS PAN:PA PNG:PG PRY:PY PER:PE PHL:PH PCN:PN POL:PL PRT:PT PRI:PR QAT:QA REU:RE ROU:RO RUS:RU RWA:RW BLM:BL SHN:SH KNA:KN LCA:LC MAF:MF VCT:VC WSM:WS SMR:SM STP:ST SAU:SA SEN:SN SRB:RS SYC:SC SLE:SL SGP:SG SXM:SX SVK:SK SVN:SI SLB:SB SOM:SO ZAF:ZA SGS:GS SSD:SS ESP:ES LKA:LK SDN:SD SUR:SR SJM:SJ SWE:SE CHE:CH SYR:SY TWN:TW TJK:TJ TZA:TZ THA:TH TLS:TL TGO:TG TKL:TK TON:TO TTO:TT TUN:TN TUR:TR TKM:TM TCA:TC TUV:TV UGA:UG UKR:UA ARE:AE GBR:GB USA:US UMI:UM URY:UY UZB:UZ VUT:VU VEN:VE VNM:VN VGB:VG VIR:VI WLF:WF ESH:EH YEM:YE ZMB:ZM ZWE:ZW XKX:XK").split(" ").reduce(function(o,p){var a=p.split(":");o[a[0]]=a[1];return o;},{});
 var COUNTRY_EN={},countryNamesBuilt=false;
 var COUNTRY_EN_BY_ISO={
@@ -1423,6 +1428,9 @@ Object.assign(WORD_EN,{
 "занятость":"employment","личность":"personality",
 "аня":"Anya","дев":"Dev","зейн":"Zayn","зара":"Zara","фариха":"Fariha","танвир":"Tanvir","набил":"Nabil","нусрат":"Nusrat","ниа":"Nia","ннамди":"Nnamdi"
 });
+Object.assign(WORD_EN,{
+"низким":"low","доходом":"income","падает":"falling","растёт":"rising","растет":"rising"
+});
 function escapeRegExp(v){return v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
 function translateText(source){
   if(lang!=="en"||!source)return source;
@@ -1444,10 +1452,14 @@ function translateText(source){
     var key=w.toLowerCase(),v=WORD_EN[key];if(!v)return w;
     return /^[А-ЯЁ]/.test(w)?v.charAt(0).toUpperCase()+v.slice(1):v;
   });
+  // Standalone Cyrillic text nodes are most often generated personal names.
+  // Romanize the remaining single-word names after glossary translations have run.
+  if(/^[А-Яа-яЁё-]+$/.test(out)&&typeof transliterateName==="function")out=transliterateName(out);
   return lead+out+tail;
 }
 function applyLanguage(){
   document.documentElement.lang=lang;
+  if(typeof renderLayers==="function")renderLayers();
   document.title=lang==="en"?"Birth Lottery — interactive life simulator":"Лотерея рождения — интерактивный симулятор";
   var desc=document.querySelector('meta[name="description"]');if(desc)desc.setAttribute("content",lang==="en"?"An interactive life simulator: choose a country and era, live year by year, make decisions, and compare your story on a globe.":"Интерактивный симулятор жизни: выберите страну и эпоху, проживайте годы, принимайте решения и сравнивайте сценарии на глобусе.");
   var brand=document.querySelector(".brand");if(brand)brand.innerHTML=lang==="en"?"Birth<span>·</span>Lottery":"Лотерея<span>·</span>рождения";
@@ -1573,7 +1585,7 @@ var LAYERS=[
  {k:"births",l:"Рождения",f:function(c){return "hsl(175,55%,"+(36+Math.min(28,Math.sqrt(c.share)*13))+"%)";},lo:"мало",hi:"много",g:"linear-gradient(90deg,hsl(175,55%,38%),hsl(175,55%,65%))",v:function(c){return fmt(c.share,2)+"%";}},
  {k:"le",l:"Жизнь",f:function(c){return "hsl("+Math.round(clamp((c.le-52)/(86-52),0,1)*130)+",65%,55%)";},lo:"52",hi:"86 лет",g:"linear-gradient(90deg,hsl(0,65%,55%),hsl(65,65%,55%),hsl(130,65%,55%))",v:function(c){return fmt(c.le)+" лет";}},
  {k:"ppp",l:"Доход",f:function(c){return "hsl("+Math.round(250-c.w*210)+",65%,58%)";},lo:"$1.5k",hi:"$80k",g:"linear-gradient(90deg,hsl(250,65%,58%),hsl(140,65%,58%),hsl(40,65%,58%))",v:function(c){return money(c.ppp);}},
- {k:"trend",l:"Тренд",f:function(c){var m=clamp(Math.abs(c.br)/3,0,1);return c.br<0?"hsl(8,"+Math.round(50+40*m)+"%,"+Math.round(65-12*m)+"%)":"hsl(170,"+Math.round(45+35*m)+"%,"+Math.round(62-12*m)+"%)";},lo:"падает",hi:"растёт",g:"linear-gradient(90deg,hsl(8,90%,52%),hsl(0,0%,60%),hsl(170,80%,50%))",v:function(c){return (c.br>0?"+":"")+fmt(c.br,1)+"%/г";}}
+ {k:"trend",l:"Тренд",f:function(c){var m=clamp(Math.abs(c.br)/3,0,1);return c.br<0?"hsl(8,"+Math.round(50+40*m)+"%,"+Math.round(65-12*m)+"%)":"hsl(170,"+Math.round(45+35*m)+"%,"+Math.round(62-12*m)+"%)";},lo:"падает",hi:"растёт",g:"linear-gradient(90deg,hsl(8,90%,52%),hsl(0,0%,60%),hsl(170,80%,50%))",v:function(c){return (c.br>0?"+":"")+fmt(c.br,1)+(typeof lang!=="undefined"&&lang==="en"?"%/yr":"%/г");}}
 ];
 var layer=0;
 function renderLayers(){
