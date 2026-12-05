@@ -2028,6 +2028,11 @@ function renderStart(){
     }
     rollHop();
   };
+  var pendingRoll=$("roll");
+  if(pendingRoll&&!window.__LOTTERY_EVENTS_READY__){
+    pendingRoll.disabled=true;
+    pendingRoll.textContent=(lang==="en"?"Preparing events… ":"Подготовка событий… ")+(window.__LOTTERY_EVENTS_PROGRESS__||0)+"/197";
+  }
   $("pick").onchange=function(e){var i=+e.target.value;if(i>=0)choose(D[i],true);};
   $("cmp").onchange=function(e){compareIdx=+e.target.value;renderTrends();};
   var go=$("go");if(go)go.onclick=function(){startLife(selected);};
@@ -3571,10 +3576,38 @@ requestAnimationFrame(function(){
   var allNames={};
   if(typeof RAW!=="undefined") RAW.forEach(function(r){allNames[r[0]]=1;});
   Object.keys(P).forEach(function(n){allNames[n]=1;});
-  Object.keys(allNames).forEach(function(n){CF[n]=makeCountryEvents(n);});
+  var countryNames=Object.keys(allNames);
+  var countryCursor=0;
+  function buildCountryEventChunk(){
+    var sliceStarted=Date.now(),built=0;
+    // Keep each task short so the globe, tabs and browser input stay responsive.
+    while(countryCursor<countryNames.length&&built<4&&Date.now()-sliceStarted<12){
+      var countryName=countryNames[countryCursor++];
+      CF[countryName]=makeCountryEvents(countryName);
+      built++;
+    }
+    window.__LOTTERY_EVENTS_PROGRESS__=countryCursor;
+    var rollButton=$("roll");
+    if(rollButton&&!window.__LOTTERY_EVENTS_READY__){
+      rollButton.disabled=true;
+      rollButton.textContent=(lang==="en"?"Preparing events… ":"Подготовка событий… ")+countryCursor+"/"+countryNames.length;
+    }
+    if(countryCursor<countryNames.length){
+      setTimeout(buildCountryEventChunk,16);
+      return;
+    }
+  window.__LOTTERY_PROFILE_AUDIT__=RAW.map(function(r){var n=r[0];return {country:n,source:BASE_PROFILE_NAMES.indexOf(n)>=0?"curated_base":Object.prototype.hasOwnProperty.call(EXTRA_PROFILES,n)?"curated_extension":"regional_model",capital:(COUNTRY_META[n]||{}).capital||n,profile:P[n]};});
+    window.__LOTTERY_EVENTS_READY__=true;
+    var readyButton=$("roll");
+    if(readyButton){
+      readyButton.disabled=false;
+      readyButton.textContent=lang==="en"?"Roll the dice":"Бросить жребий";
+    }
+    console.info("[LOTTERY_EVENTS_READY]",countryCursor,"countries");
+  }
+  buildCountryEventChunk();
   window.__LOTTERY_PROFILE_AUDIT__=RAW.map(function(r){var n=r[0];return {country:n,source:BASE_PROFILE_NAMES.indexOf(n)>=0?"curated_base":Object.prototype.hasOwnProperty.call(EXTRA_PROFILES,n)?"curated_extension":"regional_model",capital:(COUNTRY_META[n]||{}).capital||n,profile:P[n]};});
 })();
-    window.__LOTTERY_EVENTS_READY__=true;
   },0);
 });
 
