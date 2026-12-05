@@ -157,6 +157,15 @@ jobs:
             if (!translatedProbe.includes("The decision is shaped by")) {
               throw new Error("Decision context was not translated: " + translatedProbe);
             }
+            if (!translatedProbe.includes("access to learning opportunities")) {
+              throw new Error("The generated education phrase is not natural English: " + translatedProbe);
+            }
+            if (translatedProbe.includes("uchebnykh") || translatedProbe.includes("доступность") || translatedProbe.includes("учебных")) {
+              throw new Error("A Russian word was merely transliterated instead of translated: " + translatedProbe);
+            }
+            if (!translatedProbe.includes("In 2027, no notable events occurred.")) {
+              throw new Error("Year summary is not grammatical English: " + translatedProbe);
+            }
             if (!translatedProbe.includes("No notable events occurred")) {
               throw new Error("Empty-year message was not translated: " + translatedProbe);
             }
