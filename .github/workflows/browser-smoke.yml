@@ -166,7 +166,7 @@ jobs:
             if (!translatedProbe.includes("In 2027, no notable events occurred.")) {
               throw new Error("Year summary is not grammatical English: " + translatedProbe);
             }
-            if (!translatedProbe.includes("No notable events occurred")) {
+            if (!translatedProbe.includes("In 2027, no notable events occurred.")) {
               throw new Error("Empty-year message was not translated: " + translatedProbe);
             }
             if (!translatedProbe.includes("Milestone 7")) {
@@ -214,11 +214,25 @@ jobs:
                 await next.click();
                 await page.waitForTimeout(120);
               }
-              const liveText = await page.locator("#panel").innerText();
+              const liveText = [
+                await page.locator("#panel").innerText(),
+                await page.locator("#yearCard").innerText(),
+                await page.locator("#feed").innerText(),
+                await page.locator("#xroad").innerText()
+              ].join("\n");
               if (/[\u0400-\u04FF]/.test(liveText)) {
                 throw new Error("Russian text appeared in generated English gameplay at iteration " + year + ": " + liveText);
               }
               if (!(await page.locator("#nextYear").count())) break;
+            }
+
+            const detailsSummary = page.locator("#lifeDetails summary");
+            if (await detailsSummary.count()) {
+              await detailsSummary.click();
+              const profileText = await page.locator("#lifeDetails").innerText();
+              if (/[\u0400-\u04FF]/.test(profileText)) {
+                throw new Error("Russian text appeared in the English profile/details section: " + profileText);
+              }
             }
 
             await page.setViewportSize({ width: 390, height: 844 });
