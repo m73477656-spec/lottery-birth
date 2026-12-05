@@ -121,8 +121,9 @@ jobs:
             if (englishInitial.lang !== "en" || englishInitial.saved !== "en") {
               throw new Error("English mode or saved language preference was not applied");
             }
-            if (/[\u0400-\u04FF]/.test(englishInitial.visibleText)) {
-              throw new Error("Cyrillic text remains visible after switching to English");
+            const cyrillicLines = englishInitial.visibleText.split("\n").filter(line => /[\u0400-\u04FF]/.test(line));
+            if (cyrillicLines.length) {
+              throw new Error("Cyrillic text remains visible after switching to English: " + JSON.stringify(cyrillicLines.slice(0, 60)));
             }
 
             await page.evaluate(() => {
