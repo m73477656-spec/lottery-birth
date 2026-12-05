@@ -1319,6 +1319,17 @@ Object.assign(EN_TEXT,{
 "Исторический фон ":"Historical context ","календарный год":"calendar year","календарный year":"calendar year",
 "Личность и навыки":"Personality and skills","Семья и отношения":"Family and relationships"
 });
+Object.assign(EN_TEXT,{
+"Семья с низким доходом":"Low-income family","Рабочая семья":"Working-class family","Средний класс":"Middle-class family","Обеспеченная семья":"Affluent family",
+"Мелкий торговец":"Small trader","Сезонный рабочий":"Seasonal worker","Подённый работник":"Day labourer","Рабочий специалист":"Skilled worker",
+"Скромные жилищные условия":"Modest housing conditions","Отдельное жильё":"Separate housing","Стабильное жильё":"Stable housing",
+"Городская среда":"Urban environment","Сельская / малая городская среда":"Rural or small-town environment",
+"Исторический фон 2026: Продолжается адаптация к новым цифровым инструментам, изменившимся форматам работы и расходам домохозяйств.":"Historical context 2026: Adaptation to new digital tools, changing ways of working, and household expenses continues.",
+"Исторический фон ":"Historical context ",
+"Фариха":"Fariha","Танвир":"Tanvir","Набил":"Nabil","Нусрат":"Nusrat","Ниа":"Nia","Ннамди":"Nnamdi",
+"занятость":"employment","календарный год":"calendar year","рядом":"nearby",
+"Личность и навыки":"Personality and skills"
+});
 var ISO2_BY_3=("AFG:AF ALB:AL DZA:DZ ASM:AS AND:AD AGO:AO AIA:AI ATA:AQ ATG:AG ARG:AR ARM:AM ABW:AW AUS:AU AUT:AT AZE:AZ BHS:BS BHR:BH BGD:BD BRB:BB BLR:BY BEL:BE BLZ:BZ BEN:BJ BMU:BM BTN:BT BOL:BO BES:BQ BIH:BA BWA:BW BVT:BV BRA:BR IOT:IO BRN:BN BGR:BG BFA:BF BDI:BI CPV:CV KHM:KH CMR:CM CAN:CA CYM:KY CAF:CF TCD:TD CHL:CL CHN:CN CXR:CX CCK:CC COL:CO COM:KM COG:CG COD:CD COK:CK CRI:CR CIV:CI HRV:HR CUB:CU CUW:CW CYP:CY CZE:CZ DNK:DK DJI:DJ DMA:DM DOM:DO ECU:EC EGY:EG SLV:SV GNQ:GQ ERI:ER EST:EE SWZ:SZ ETH:ET FLK:FK FRO:FO FJI:FJ FIN:FI FRA:FR GUF:GF PYF:PF ATF:TF GAB:GA GMB:GM GEO:GE DEU:DE GHA:GH GIB:GI GRC:GR GRL:GL GRD:GD GLP:GP GUM:GU GTM:GT GGY:GG GIN:GN GNB:GW GUY:GY HTI:HT HMD:HM VAT:VA HND:HN HKG:HK HUN:HU ISL:IS IND:IN IDN:ID IRN:IR IRQ:IQ IRL:IE IMN:IM ISR:IL ITA:IT JAM:JM JPN:JP JEY:JE JOR:JO KAZ:KZ KEN:KE KIR:KI PRK:KP KOR:KR KWT:KW KGZ:KG LAO:LA LVA:LV LBN:LB LSO:LS LBR:LR LBY:LY LIE:LI LTU:LT LUX:LU MAC:MO MDG:MG MWI:MW MYS:MY MDV:MV MLI:ML MLT:MT MHL:MH MTQ:MQ MRT:MR MUS:MU MYT:YT MEX:MX FSM:FM MDA:MD MCO:MC MNG:MN MNE:ME MSR:MS MAR:MA MOZ:MZ MMR:MM NAM:NA NRU:NR NPL:NP NLD:NL NCL:NC NZL:NZ NIC:NI NER:NE NGA:NG NIU:NU NFK:NF MKD:MK MNP:MP NOR:NO OMN:OM PAK:PK PLW:PW PSE:PS PAN:PA PNG:PG PRY:PY PER:PE PHL:PH PCN:PN POL:PL PRT:PT PRI:PR QAT:QA REU:RE ROU:RO RUS:RU RWA:RW BLM:BL SHN:SH KNA:KN LCA:LC MAF:MF VCT:VC WSM:WS SMR:SM STP:ST SAU:SA SEN:SN SRB:RS SYC:SC SLE:SL SGP:SG SXM:SX SVK:SK SVN:SI SLB:SB SOM:SO ZAF:ZA SGS:GS SSD:SS ESP:ES LKA:LK SDN:SD SUR:SR SJM:SJ SWE:SE CHE:CH SYR:SY TWN:TW TJK:TJ TZA:TZ THA:TH TLS:TL TGO:TG TKL:TK TON:TO TTO:TT TUN:TN TUR:TR TKM:TM TCA:TC TUV:TV UGA:UG UKR:UA ARE:AE GBR:GB USA:US UMI:UM URY:UY UZB:UZ VUT:VU VEN:VE VNM:VN VGB:VG VIR:VI WLF:WF ESH:EH YEM:YE ZMB:ZM ZWE:ZW XKX:XK").split(" ").reduce(function(o,p){var a=p.split(":");o[a[0]]=a[1];return o;},{});
 var COUNTRY_EN={},countryNamesBuilt=false;
 var COUNTRY_EN_BY_ISO={
@@ -1390,6 +1401,15 @@ Object.assign(WORD_EN,{
 "врач":"doctor","юрист":"lawyer","инженер":"engineer","учитель":"teacher","специалист":"specialist","офиса":"office",
 "рабочий":"worker","продавец":"salesperson","водитель":"driver","фермер":"farmer","подённый":"day","сезонный":"seasonal","мелкий":"small","торговец":"trader",
 "Ниа":"Nia","Ннамди":"Nnamdi"
+});
+Object.assign(WORD_EN,{
+"рабочая":"working-class","рабочей":"working-class","рабочее":"working-class","рабочую":"working-class","рабочий":"working","рабочего":"working",
+"мелкий":"small","мелкого":"small","мелкая":"small",
+"скромные":"modest","скромных":"modest","жилищные":"housing","жилищных":"housing",
+"отдельное":"separate","отдельной":"separate","стабильное":"stable",
+"занятость":"employment","рядом":"nearby","календарный":"calendar","календарном":"calendar","год":"year","года":"years",
+"фариха":"Fariha","танвир":"Tanvir","набил":"Nabil","нусрат":"Nusrat","ниа":"Nia","ннамди":"Nnamdi",
+"владелец":"owner","бизнеса":"business","торговец":"trader"
 });
 function escapeRegExp(v){return v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
 function translateText(source){
@@ -3597,7 +3617,11 @@ function calendarYear(l){return (l&&Number.isFinite(l.era)?l.era:ERA)+(l&&Number
 function calendarBand(year){return year<2000?1990:(year<2030?2025:2050);}
 function activeCountry(l){return l&&l.dest?l.dest:(l?l.c:null);}
 function findCountry(name){for(var i=0;i<D.length;i++)if(D[i].name===name)return D[i];return null;}
-function safeText(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function safeText(v){
+  var raw=String(v==null?"":v);
+  if(typeof lang!=="undefined"&&lang==="en"&&typeof translateText==="function")raw=translateText(raw);
+  return raw.replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});
+}
 var NAME_BANK={
   "Африка":["Амина","Кофи","Зури","Ада","Танди","Самба","Нала","Кваме","Иман","Абиола","Лейла","Джабари"],
   "Южная Азия":["Аня","Арджун","Мира","Рахул","Сана","Кабир","Аиша","Дев","Иша","Рохан","Нила","Аман"],
