@@ -1330,6 +1330,12 @@ Object.assign(EN_TEXT,{
 "занятость":"employment","календарный год":"calendar year","рядом":"nearby",
 "Личность и навыки":"Personality and skills"
 });
+Object.assign(EN_TEXT,{
+"низким доходом":"low income","низкого дохода":"low income","семья с низким доходом":"low-income family",
+"Рабочая семья":"Working-class family","Семья с низким доходом":"Low-income family","Мелкий торговец":"Small trader","Скромные жилищные условия":"Modest housing conditions",
+"Ниа":"Nia","Ннамди":"Nnamdi","Аня":"Anya","Дев":"Dev","Зейн":"Zayn","Зара":"Zara",
+"Фариха":"Fariha","Танвир":"Tanvir","Набил":"Nabil","Нусрат":"Nusrat"
+});
 var ISO2_BY_3=("AFG:AF ALB:AL DZA:DZ ASM:AS AND:AD AGO:AO AIA:AI ATA:AQ ATG:AG ARG:AR ARM:AM ABW:AW AUS:AU AUT:AT AZE:AZ BHS:BS BHR:BH BGD:BD BRB:BB BLR:BY BEL:BE BLZ:BZ BEN:BJ BMU:BM BTN:BT BOL:BO BES:BQ BIH:BA BWA:BW BVT:BV BRA:BR IOT:IO BRN:BN BGR:BG BFA:BF BDI:BI CPV:CV KHM:KH CMR:CM CAN:CA CYM:KY CAF:CF TCD:TD CHL:CL CHN:CN CXR:CX CCK:CC COL:CO COM:KM COG:CG COD:CD COK:CK CRI:CR CIV:CI HRV:HR CUB:CU CUW:CW CYP:CY CZE:CZ DNK:DK DJI:DJ DMA:DM DOM:DO ECU:EC EGY:EG SLV:SV GNQ:GQ ERI:ER EST:EE SWZ:SZ ETH:ET FLK:FK FRO:FO FJI:FJ FIN:FI FRA:FR GUF:GF PYF:PF ATF:TF GAB:GA GMB:GM GEO:GE DEU:DE GHA:GH GIB:GI GRC:GR GRL:GL GRD:GD GLP:GP GUM:GU GTM:GT GGY:GG GIN:GN GNB:GW GUY:GY HTI:HT HMD:HM VAT:VA HND:HN HKG:HK HUN:HU ISL:IS IND:IN IDN:ID IRN:IR IRQ:IQ IRL:IE IMN:IM ISR:IL ITA:IT JAM:JM JPN:JP JEY:JE JOR:JO KAZ:KZ KEN:KE KIR:KI PRK:KP KOR:KR KWT:KW KGZ:KG LAO:LA LVA:LV LBN:LB LSO:LS LBR:LR LBY:LY LIE:LI LTU:LT LUX:LU MAC:MO MDG:MG MWI:MW MYS:MY MDV:MV MLI:ML MLT:MT MHL:MH MTQ:MQ MRT:MR MUS:MU MYT:YT MEX:MX FSM:FM MDA:MD MCO:MC MNG:MN MNE:ME MSR:MS MAR:MA MOZ:MZ MMR:MM NAM:NA NRU:NR NPL:NP NLD:NL NCL:NC NZL:NZ NIC:NI NER:NE NGA:NG NIU:NU NFK:NF MKD:MK MNP:MP NOR:NO OMN:OM PAK:PK PLW:PW PSE:PS PAN:PA PNG:PG PRY:PY PER:PE PHL:PH PCN:PN POL:PL PRT:PT PRI:PR QAT:QA REU:RE ROU:RO RUS:RU RWA:RW BLM:BL SHN:SH KNA:KN LCA:LC MAF:MF VCT:VC WSM:WS SMR:SM STP:ST SAU:SA SEN:SN SRB:RS SYC:SC SLE:SL SGP:SG SXM:SX SVK:SK SVN:SI SLB:SB SOM:SO ZAF:ZA SGS:GS SSD:SS ESP:ES LKA:LK SDN:SD SUR:SR SJM:SJ SWE:SE CHE:CH SYR:SY TWN:TW TJK:TJ TZA:TZ THA:TH TLS:TL TGO:TG TKL:TK TON:TO TTO:TT TUN:TN TUR:TR TKM:TM TCA:TC TUV:TV UGA:UG UKR:UA ARE:AE GBR:GB USA:US UMI:UM URY:UY UZB:UZ VUT:VU VEN:VE VNM:VN VGB:VG VIR:VI WLF:WF ESH:EH YEM:YE ZMB:ZM ZWE:ZW XKX:XK").split(" ").reduce(function(o,p){var a=p.split(":");o[a[0]]=a[1];return o;},{});
 var COUNTRY_EN={},countryNamesBuilt=false;
 var COUNTRY_EN_BY_ISO={
@@ -1410,6 +1416,12 @@ Object.assign(WORD_EN,{
 "занятость":"employment","рядом":"nearby","календарный":"calendar","календарном":"calendar","год":"year","года":"years",
 "фариха":"Fariha","танвир":"Tanvir","набил":"Nabil","нусрат":"Nusrat","ниа":"Nia","ннамди":"Nnamdi",
 "владелец":"owner","бизнеса":"business","торговец":"trader"
+});
+Object.assign(WORD_EN,{
+"низким":"low","низкого":"low","доходом":"income","дохода":"income","семья":"family","семьи":"family","рабочая":"working-class","рабочей":"working-class",
+"мелкий":"small","скромные":"modest","жилищные":"housing","условия":"conditions","рядом":"nearby","календарный":"calendar",
+"занятость":"employment","личность":"personality",
+"аня":"Anya","дев":"Dev","зейн":"Zayn","зара":"Zara","фариха":"Fariha","танвир":"Tanvir","набил":"Nabil","нусрат":"Nusrat","ниа":"Nia","ннамди":"Nnamdi"
 });
 function escapeRegExp(v){return v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
 function translateText(source){
@@ -3622,6 +3634,21 @@ function safeText(v){
   if(typeof lang!=="undefined"&&lang==="en"&&typeof translateText==="function")raw=translateText(raw);
   return raw.replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});
 }
+function transliterateName(value){
+  var map={а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"yo",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"kh",ц:"ts",ч:"ch",ш:"sh",щ:"shch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya"};
+  return String(value||"").replace(/[А-Яа-яЁё]/g,function(ch){
+    var lower=ch.toLowerCase(),out=map[lower]||ch;
+    return ch!==lower&&out?out.charAt(0).toUpperCase()+out.slice(1):out;
+  });
+}
+function safePersonName(value){
+  var raw=String(value==null?"":value);
+  if(typeof lang!=="undefined"&&lang==="en"&&/[А-Яа-яЁё]/.test(raw)){
+    if(typeof translateText==="function")raw=translateText(raw);
+    if(/[А-Яа-яЁё]/.test(raw)&&raw.trim().indexOf(" ")===-1)raw=transliterateName(raw);
+  }
+  return raw.replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});
+}
 var NAME_BANK={
   "Африка":["Амина","Кофи","Зури","Ада","Танди","Самба","Нала","Кваме","Иман","Абиола","Лейла","Джабари"],
   "Южная Азия":["Аня","Арджун","Мира","Рахул","Сана","Кабир","Аиша","Дев","Иша","Рохан","Нила","Аман"],
@@ -4373,7 +4400,7 @@ function personalChoicePool(l){
       ]);
   }
   if(friend&&age>=12&&age<=76){
-    var friendName=safeText(friend.name||"ваш друг"),friendId=String(friend.id||"friend");
+    var friendName=safePersonName(friend.name||"ваш друг"),friendId=String(friend.id||"friend");
     add("friend-support-"+friendId,"Вы замечаете, что близкому другу нужна поддержка. Имя друга: "+friendName+".",[12,76],.74,
       "Как поступить в отношениях с "+friendName+"?",
       "Вы давно знакомы; близость сейчас оценивается примерно в "+Math.round(friend.closeness||50)+" из 100. Ваши эмпатия и общительность влияют на результат.",
@@ -4384,7 +4411,7 @@ function personalChoicePool(l){
       ]);
   }
   if(partner&&age>=22&&age<=72){
-    var partnerName=safeText(partner.name||"ваш партнёр"),partnerId=String(partner.id||"partner");
+    var partnerName=safePersonName(partner.name||"ваш партнёр"),partnerId=String(partner.id||"partner");
     add("partner-plans",person+" и "+partnerName+" обсуждают планы на следующие несколько лет.",[22,72],.68,
       "Как согласовать планы с "+partnerName+"?",
       "Качество отношений сейчас около "+Math.round(l.relationshipQuality||partner.closeness||55)+" из 100. Важны эмпатия, дисциплина и готовность договариваться.",
@@ -4395,7 +4422,7 @@ function personalChoicePool(l){
       ]);
   }
   if(parent&&age>=34&&age<=78){
-    var parentName=safeText(parent.name||"родитель"),parentId=String(parent.id||"parent");
+    var parentName=safePersonName(parent.name||"родитель"),parentId=String(parent.id||"parent");
     add("parent-care","Один из родителей, "+parentName+", всё чаще нуждается в поддержке.",[34,78],.7,
       "Как помочь "+parentName+" и сохранить баланс?",
       "Учитывайте близость отношений, финансы и собственный запас сил.",
@@ -4406,7 +4433,7 @@ function personalChoicePool(l){
       ]);
   }
   if(child&&age>=27&&age<=62&&child.age>=3&&child.age<=18){
-    var childName=safeText(child.name||"ваш ребёнок"),childId=String(child.id||"child");
+    var childName=safePersonName(child.name||"ваш ребёнок"),childId=String(child.id||"child");
     add("child-development-"+childId,"Вы замечаете, что у ребёнка появился интерес к «"+tradition+"» в «"+country+"». Имя ребёнка: "+childName+".",[27,62],.72,
       "Как поддержать развитие "+childName+"?",
       "Выбор меняет близость с ребёнком и его образовательные возможности.",
@@ -4458,7 +4485,7 @@ function personalChoicePool(l){
       ]);
   }
   if(age>=50&&age<=88&&(child||skills.technical||skills.practical||skills.social)){
-    var legacyName=child?safeText(child.name||"младший родственник"):"молодой коллега";
+    var legacyName=child?safePersonName(child.name||"младший родственник"):"молодой коллега";
     add("legacy-mentoring",person+" накопил(а) опыт, которым можно поделиться с "+legacyName+".",[50,88],.6,
       "Как передать накопленный опыт?",
       "Наставничество может укрепить отношения и оставить след после завершения карьеры.",
@@ -4511,7 +4538,7 @@ function rollEvent(allowChoice){
 }
 function personalLifeEvents(l){
   if(!l)return [];
-  var p=[],name=safeText(l.firstName||"Вы"),surname=safeText(l.familyName||""),home=activeCountry(l)||l.c,traits=l.traits||{},origin=l.familyOrigin||{},skills=l.skills||{};
+  var p=[],name=safePersonName(l.firstName||"Вы"),surname=safeText(l.familyName||""),home=activeCountry(l)||l.c,traits=l.traits||{},origin=l.familyOrigin||{},skills=l.skills||{};
   var familyLabel=(surname?"семья «"+surname+"»":"ваша семья");
   function add(id,t,a,w,extra){var e={eventId:"personal:"+(l.lifeId||l.familyId||"life")+":"+id,once:true,t:t,a:a,w:w,tag:extra.tag||"personal",tone:extra.tone||"neutral",c:function(x){return (activeCountry(x)||x.c).iso===home.iso;}};Object.keys(extra).forEach(function(k){if(k!=="tag"&&k!=="tone")e[k]=extra[k];});p.push(e);}
   if(l.age<=12&&origin.parentOccupation){
@@ -4841,8 +4868,8 @@ function renderExtras(){
     var o=l.familyOrigin||{},t=l.traits||{},people=(l.people||[]).slice(),alivePeople=people.filter(function(p){return p.alive;}),allKids=(l.children||[]).slice(),kids=allKids.filter(function(x){return x.alive;});
     var traitNames={curiosity:"Любознательность",discipline:"Дисциплина",sociability:"Общительность",resilience:"Устойчивость",ambition:"Амбициозность",empathy:"Эмпатия"};
     var traitHtml=Object.keys(traitNames).map(function(k){return '<div class="deep-line"><span>'+traitNames[k]+'</span><strong>'+Math.round(t[k]||50)+'/100</strong></div><div class="deep-meter"><i style="width:'+clamp(t[k]||50,0,100)+'%"></i></div>';}).join("");
-    var familyHtml=people.slice(0,8).map(function(p){var state=p.alive?('в жизни · близость '+Math.round(p.closeness||0)):('умер(ла)'+(p.deathYear?' в '+p.deathYear:''));return '<div class="people-item'+(p.alive?'':' deceased')+'"><span>'+safeText(p.relation)+': <b>'+safeText(p.name)+'</b>'+(p.occupation?' · '+safeText(p.occupation):'')+'</span><small>'+p.age+' лет · '+state+'</small></div>';}).join("");
-    familyHtml+=allKids.slice(0,6).map(function(ch){return '<div class="people-item'+(ch.alive?'':' deceased')+'"><span>Ребёнок: <b>'+safeText(ch.name)+'</b></span><small>'+ch.age+' лет · '+(ch.alive?'жив':'умер'+(ch.deathYear?' в '+ch.deathYear:''))+'</small></div>';}).join("");
+    var familyHtml=people.slice(0,8).map(function(p){var state=p.alive?('в жизни · близость '+Math.round(p.closeness||0)):('умер(ла)'+(p.deathYear?' в '+p.deathYear:''));return '<div class="people-item'+(p.alive?'':' deceased')+'"><span>'+safeText(p.relation)+': <b>'+safePersonName(p.name)+'</b>'+(p.occupation?' · '+safeText(p.occupation):'')+'</span><small>'+p.age+' лет · '+state+'</small></div>';}).join("");
+    familyHtml+=allKids.slice(0,6).map(function(ch){return '<div class="people-item'+(ch.alive?'':' deceased')+'"><span>Ребёнок: <b>'+safePersonName(ch.name)+'</b></span><small>'+ch.age+' лет · '+(ch.alive?'жив':'умер'+(ch.deathYear?' в '+ch.deathYear:''))+'</small></div>';}).join("");
     if(!familyHtml)familyHtml='<p>Важные люди появятся в вашей жизни по мере взросления.</p>';
     var currentIncome=inc(),expense=Math.round((l.expenseRateNow||.85)*100),cash=l.cash||0,debt=l.debt||0;
     l.incomeNow=currentIncome;
@@ -5097,10 +5124,10 @@ function renderResult(){
   groups.forEach(function(g){var x=altList.filter(function(z){return z.region===g&&!altPick.some(function(y){return y.name===z.name;});})[0];if(x&&altPick.length<3)altPick.push(x);});
   while(altPick.length<3&&altList.length){var x=altList.shift();if(!altPick.some(function(y){return y.name===x.name;}))altPick.push(x);}
   var altHtml='<h3>Альтернативные судьбы</h3><p class="note">Сравнение сохраняет ваши склонности и относительное положение семьи, но пересчитывает условия рождения по другой стране. Это модель старта, а не проигранная заново жизнь.</p><div class="alt-fates">'+altPick.map(function(a){var st=alternativeStats(l,a);return '<div class="alt-fate"><h4>'+safeText(a.name)+'</h4><p>Ожидаемая жизнь: <b>'+fmt(st.life,1)+' лет</b></p><p>Условный стартовый доход: <b>'+money(st.income)+'</b></p><p>Семейный старт: '+st.origin+'</p><button data-alt="'+a.i+'">Прожить этот вариант</button></div>';}).join("")+'</div>';
-  var descendantHtml="";if(kids.length){descendantHtml='<h3>Продолжить семейную историю</h3><p class="note">Дети росли на фоне вашей жизни. Можно продолжить симуляцию за одного из них и посмотреть, как изменится следующее поколение.</p><div class="alt-fates">'+kids.map(function(ch){return '<div class="alt-fate"><h4>'+safeText(ch.name)+'</h4><p>Возраст: '+ch.age+' лет</p><p>Рождение: '+ch.birthCountry+', '+ch.birthYear+'</p><button data-child="'+safeText(ch.id)+'">Продолжить за '+safeText(ch.name)+'</button></div>';}).join("")+'</div>';}
+  var descendantHtml="";if(kids.length){descendantHtml='<h3>Продолжить семейную историю</h3><p class="note">Дети росли на фоне вашей жизни. Можно продолжить симуляцию за одного из них и посмотреть, как изменится следующее поколение.</p><div class="alt-fates">'+kids.map(function(ch){return '<div class="alt-fate"><h4>'+safePersonName(ch.name)+'</h4><p>Возраст: '+ch.age+' лет</p><p>Рождение: '+ch.birthCountry+', '+ch.birthYear+'</p><button data-child="'+safeText(ch.id)+'">Продолжить за '+safePersonName(ch.name)+'</button></div>';}).join("")+'</div>';}
   var dynasty=getDynastyHistory(l.familyId,l.familyName),lineageHtml='<h3>История рода · '+(l.familyName?safeText(l.familyName):"семья")+'</h3><div class="family-tree">'+
-    dynasty.map(function(g){return '<div class="generation"><b>Поколение '+(g.generation||1)+'</b> · '+safeText(g.name||"Без имени")+' · '+safeText(g.birthCountry||"")+' ('+g.birthYear+'–'+g.deathYear+') · '+g.age+' лет'+(g.children&&g.children.length?' · детей: '+g.children.length:'')+'</div>';}).join("")+ 
-    (!dynasty.length?'<div class="generation"><b>Поколение '+(l.generation||1)+'</b> · '+safeText(l.firstName||"Вы")+' · '+safeText(c.name)+' ('+l.era+')</div>':'')+'</div>';
+    dynasty.map(function(g){return '<div class="generation"><b>Поколение '+(g.generation||1)+'</b> · '+safePersonName(g.name||"Без имени")+' · '+safeText(g.birthCountry||"")+' ('+g.birthYear+'–'+g.deathYear+') · '+g.age+' лет'+(g.children&&g.children.length?' · детей: '+g.children.length:'')+'</div>';}).join("")+ 
+    (!dynasty.length?'<div class="generation"><b>Поколение '+(l.generation||1)+'</b> · '+safePersonName(l.firstName||"Вы")+' · '+safeText(c.name)+' ('+l.era+')</div>':'')+'</div>';
   panel.innerHTML=
     '<div class="step">Биография · '+l.era+'–'+calendarYear(l)+'</div>'+
     '<h2 style="margin-top:4px">'+safeText(l.firstName||"Ваша жизнь")+(l.familyName?' '+safeText(l.familyName):'')+' · '+c.name+(l.migrated&&l.dest?' → '+l.dest.name:'')+'</h2>'+
