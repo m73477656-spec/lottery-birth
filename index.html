@@ -3354,6 +3354,11 @@ EV=EV.concat(EXTRA_CHOICE_EVENTS);
 
 /* ---------- Per-country event factory: localized, deduplicated story decks ---------- */
 var CF={};
+window.__LOTTERY_EVENTS_READY__=false;
+// Building per-country event decks is CPU intensive. Let the browser paint the
+// initial screen and globe before doing this one-time work.
+requestAnimationFrame(function(){
+  setTimeout(function(){
 (function(){
   // Compact profiles: industries, jobs, risks, goods, culture, places
   var P={
@@ -3569,6 +3574,9 @@ var CF={};
   Object.keys(allNames).forEach(function(n){CF[n]=makeCountryEvents(n);});
   window.__LOTTERY_PROFILE_AUDIT__=RAW.map(function(r){var n=r[0];return {country:n,source:BASE_PROFILE_NAMES.indexOf(n)>=0?"curated_base":Object.prototype.hasOwnProperty.call(EXTRA_PROFILES,n)?"curated_extension":"regional_model",capital:(COUNTRY_META[n]||{}).capital||n,profile:P[n]};});
 })();
+    window.__LOTTERY_EVENTS_READY__=true;
+  },0);
+});
 
 
 /* ---------- Era event factory: curated world-backdrop cards by broad period ---------- */
