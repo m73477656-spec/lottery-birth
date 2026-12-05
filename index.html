@@ -1307,6 +1307,18 @@ Object.assign(EN_TEXT,{
 "Средний":"Average","Сельская":"Rural","Городская":"Urban","среда":"environment",
 "Доля":"Share","ВВП $":"GDP ($)","Тренд":"Trend","Sort by: ВВП $":"Sort by: GDP ($)","Sort by: Тренд":"Sort by: Trend"
 });
+Object.assign(EN_TEXT,{
+"Семья с низким доходом":"Low-income family","Рабочая семья":"Working-class family","Средний класс":"Middle-class family","Обеспеченная семья":"Affluent family",
+"Обеспеченная":"Affluent","Обеспеченная семья":"Affluent family","Городская среда":"Urban environment","Сельская / малая городская среда":"Rural or small-town environment",
+"Отдельное жильё":"Separate housing","Стабильное жильё":"Stable housing","Скромные жилищные условия":"Modest housing conditions",
+"Владелец бизнеса":"Business owner","Руководитель":"Manager","Врач или юрист":"Doctor or lawyer","Инженер":"Engineer","Учитель":"Teacher","Специалист офиса":"Office professional",
+"Рабочий специалист":"Skilled worker","Продавец":"Salesperson","Водитель":"Driver","Фермер":"Farmer","Подённый работник":"Day labourer","Сезонный рабочий":"Seasonal worker","Мелкий торговец":"Small trader",
+"Занятость родителей":"Parents' occupation","занятость":"employment","личность":"personality","Личность":"Personality","рядом":"nearby","календарный":"calendar",
+"Ниа":"Nia","Ннамди":"Nnamdi",
+"Продолжается адаптация к новым цифровым инструментам, изменившимся форматам работы и расходам домохозяйств.":"Adaptation to new digital tools, changing ways of working, and household costs continues.",
+"Исторический фон ":"Historical context ","календарный год":"calendar year","календарный year":"calendar year",
+"Личность и навыки":"Personality and skills","Семья и отношения":"Family and relationships"
+});
 var ISO2_BY_3=("AFG:AF ALB:AL DZA:DZ ASM:AS AND:AD AGO:AO AIA:AI ATA:AQ ATG:AG ARG:AR ARM:AM ABW:AW AUS:AU AUT:AT AZE:AZ BHS:BS BHR:BH BGD:BD BRB:BB BLR:BY BEL:BE BLZ:BZ BEN:BJ BMU:BM BTN:BT BOL:BO BES:BQ BIH:BA BWA:BW BVT:BV BRA:BR IOT:IO BRN:BN BGR:BG BFA:BF BDI:BI CPV:CV KHM:KH CMR:CM CAN:CA CYM:KY CAF:CF TCD:TD CHL:CL CHN:CN CXR:CX CCK:CC COL:CO COM:KM COG:CG COD:CD COK:CK CRI:CR CIV:CI HRV:HR CUB:CU CUW:CW CYP:CY CZE:CZ DNK:DK DJI:DJ DMA:DM DOM:DO ECU:EC EGY:EG SLV:SV GNQ:GQ ERI:ER EST:EE SWZ:SZ ETH:ET FLK:FK FRO:FO FJI:FJ FIN:FI FRA:FR GUF:GF PYF:PF ATF:TF GAB:GA GMB:GM GEO:GE DEU:DE GHA:GH GIB:GI GRC:GR GRL:GL GRD:GD GLP:GP GUM:GU GTM:GT GGY:GG GIN:GN GNB:GW GUY:GY HTI:HT HMD:HM VAT:VA HND:HN HKG:HK HUN:HU ISL:IS IND:IN IDN:ID IRN:IR IRQ:IQ IRL:IE IMN:IM ISR:IL ITA:IT JAM:JM JPN:JP JEY:JE JOR:JO KAZ:KZ KEN:KE KIR:KI PRK:KP KOR:KR KWT:KW KGZ:KG LAO:LA LVA:LV LBN:LB LSO:LS LBR:LR LBY:LY LIE:LI LTU:LT LUX:LU MAC:MO MDG:MG MWI:MW MYS:MY MDV:MV MLI:ML MLT:MT MHL:MH MTQ:MQ MRT:MR MUS:MU MYT:YT MEX:MX FSM:FM MDA:MD MCO:MC MNG:MN MNE:ME MSR:MS MAR:MA MOZ:MZ MMR:MM NAM:NA NRU:NR NPL:NP NLD:NL NCL:NC NZL:NZ NIC:NI NER:NE NGA:NG NIU:NU NFK:NF MKD:MK MNP:MP NOR:NO OMN:OM PAK:PK PLW:PW PSE:PS PAN:PA PNG:PG PRY:PY PER:PE PHL:PH PCN:PN POL:PL PRT:PT PRI:PR QAT:QA REU:RE ROU:RO RUS:RU RWA:RW BLM:BL SHN:SH KNA:KN LCA:LC MAF:MF VCT:VC WSM:WS SMR:SM STP:ST SAU:SA SEN:SN SRB:RS SYC:SC SLE:SL SGP:SG SXM:SX SVK:SK SVN:SI SLB:SB SOM:SO ZAF:ZA SGS:GS SSD:SS ESP:ES LKA:LK SDN:SD SUR:SR SJM:SJ SWE:SE CHE:CH SYR:SY TWN:TW TJK:TJ TZA:TZ THA:TH TLS:TL TGO:TG TKL:TK TON:TO TTO:TT TUN:TN TUR:TR TKM:TM TCA:TC TUV:TV UGA:UG UKR:UA ARE:AE GBR:GB USA:US UMI:UM URY:UY UZB:UZ VUT:VU VEN:VE VNM:VN VGB:VG VIR:VI WLF:WF ESH:EH YEM:YE ZMB:ZM ZWE:ZW XKX:XK").split(" ").reduce(function(o,p){var a=p.split(":");o[a[0]]=a[1];return o;},{});
 var COUNTRY_EN={},countryNamesBuilt=false;
 var COUNTRY_EN_BY_ISO={
@@ -1368,6 +1380,16 @@ Object.assign(WORD_EN,{
 "стабильное":"stable","жильё":"housing","пж":"life expectancy","средней":"average","начало":"beginning","истории":"story",
 "Елена":"Yelena","Алексей":"Alexei","Эрик":"Erik","Иван":"Ivan",
 "как":"how","играть":"play"
+});
+Object.assign(WORD_EN,{
+"обеспеченная":"affluent","обеспеченной":"affluent","обеспеченное":"affluent","отдельное":"separate","отдельной":"separate",
+"городская":"urban","городской":"urban","городскую":"urban","среда":"environment","среды":"environment",
+"скромные":"modest","скромных":"modest","жилищные":"housing","условия":"conditions","условий":"conditions",
+"личность":"personality","рядом":"nearby","календарный":"calendar","календарном":"calendar",
+"занятость":"employment","владелец":"business owner","бизнеса":"business","руководитель":"manager",
+"врач":"doctor","юрист":"lawyer","инженер":"engineer","учитель":"teacher","специалист":"specialist","офиса":"office",
+"рабочий":"worker","продавец":"salesperson","водитель":"driver","фермер":"farmer","подённый":"day","сезонный":"seasonal","мелкий":"small","торговец":"trader",
+"Ниа":"Nia","Ннамди":"Nnamdi"
 });
 function escapeRegExp(v){return v.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");}
 function translateText(source){
