@@ -104,6 +104,113 @@ jobs:
             const afterAge = await page.locator("#age").innerText();
             console.log("YEAR_ADVANCE", JSON.stringify({ beforeAge, afterAge }));
 
+            // Switch language, then inject representative late-created game strings.
+            await page.locator("#lang").click();
+            await page.waitForFunction(() => document.documentElement.lang === "en");
+            const englishInitial = await page.evaluate(() => ({
+              title: document.title,
+              lang: document.documentElement.lang,
+              saved: localStorage.getItem("lottery-language"),
+              visibleText: document.body.innerText
+            }));
+            console.log("ENGLISH_SWITCH", JSON.stringify({
+              title: englishInitial.title,
+              lang: englishInitial.lang,
+              saved: englishInitial.saved
+            }));
+            if (englishInitial.lang !== "en" || englishInitial.saved !== "en") {
+              throw new Error("English mode or saved language preference was not applied");
+            }
+            if (/[\\u0400-\\u04FF]/.test(englishInitial.visibleText)) {
+              throw new Error("Cyrillic text remains visible after switching to English");
+            }
+
+            await page.evaluate(() => {
+              const probe = document.createElement("section");
+              probe.id = "translation-probe";
+              probe.style.cssText = "position:absolute;left:0;top:2500px";
+              [
+                "Как Fakhri может развить интерес к «пальмовое масло»?",
+                "На решение влияют любознательность, дисциплина и доступность учебных возможностей в семье Khidayat.",
+                "Попросить дополнительный исследовательский проект",
+                "Будущий сценарий 2030: общество приспосабливается к смешанным технологическим и климатическим переменам.",
+                "В 2027 году заметных событий не произошло. Следующий год может принести новые возможности.",
+                "Школа в вашем районе страны задала планку.",
+                "Веха 7: Школьные годы — характер уже проявляется."
+              ].forEach(text => {
+                const p = document.createElement("p");
+                p.textContent = text;
+                probe.appendChild(p);
+              });
+              document.body.appendChild(probe);
+            });
+            await page.waitForFunction(() => {
+              const probe = document.querySelector("#translation-probe");
+              return probe && probe.innerText && !/[\\u0400-\\u04FF]/.test(probe.innerText);
+            }, { timeout: 10000 });
+            const translatedProbe = await page.locator("#translation-probe").innerText();
+            console.log("DYNAMIC_TRANSLATION", translatedProbe);
+            if (!translatedProbe.includes("How Fakhri can develop an interest in")) {
+              throw new Error("Decision question was not fully translated: " + translatedProbe);
+            }
+            if (!translatedProbe.includes("The decision is shaped by")) {
+              throw new Error("Decision context was not translated: " + translatedProbe);
+            }
+            if (!translatedProbe.includes("No notable events occurred")) {
+              throw new Error("Empty-year message was not translated: " + translatedProbe);
+            }
+            if (!translatedProbe.includes("Milestone 7")) {
+              throw new Error("Biography milestone was not translated: " + translatedProbe);
+            }
+            await page.locator("#translation-probe").evaluate(el => el.remove());
+
+            // A reload must preserve English, not silently revert to Russian.
+            await page.reload({ waitUntil: "domcontentloaded" });
+            await page.waitForSelector("#roll", { timeout: 60000 });
+            await page.waitForFunction(() =>
+              document.documentElement.lang === "en" &&
+              document.title.includes("Birth Lottery") &&
+              document.querySelector("#lang")?.textContent.trim() === "RU"
+            , { timeout: 15000 });
+            const persisted = await page.evaluate(() => ({
+              lang: document.documentElement.lang,
+              saved: localStorage.getItem("lottery-language"),
+              title: document.title,
+              visibleText: document.body.innerText
+            }));
+            if (persisted.saved !== "en" || /[\\u0400-\\u04FF]/.test(persisted.visibleText)) {
+              throw new Error("English localization did not survive reload cleanly");
+            }
+            console.log("LANGUAGE_PERSISTENCE", JSON.stringify({
+              lang: persisted.lang,
+              saved: persisted.saved,
+              title: persisted.title
+            }));
+
+            // Exercise the first gameplay steps in English and inspect generated text.
+            await page.waitForFunction(() => window.__LOTTERY_EVENTS_READY__ === true, { timeout: 60000 });
+            await page.locator("#roll").click();
+            await page.waitForFunction(() => !!document.querySelector("#go"), { timeout: 30000 });
+            const rolledEnglish = await page.locator("#panel").innerText();
+            if (/[\\u0400-\\u04FF]/.test(rolledEnglish)) {
+              throw new Error("Russian text appeared in the English country/start panel: " + rolledEnglish);
+            }
+            await page.locator("#go").click();
+            await page.waitForSelector("#nextYear", { timeout: 30000 });
+            for (let year = 0; year < 16; year++) {
+              const next = page.locator("#nextYear");
+              if (!(await next.count()) || !(await next.isVisible().catch(() => false))) break;
+              if (await next.isEnabled().catch(() => false)) {
+                await next.click();
+                await page.waitForTimeout(120);
+              }
+              const liveText = await page.locator("#panel").innerText();
+              if (/[\\u0400-\\u04FF]/.test(liveText)) {
+                throw new Error("Russian text appeared in generated English gameplay at iteration " + year + ": " + liveText);
+              }
+              if (!(await page.locator("#nextYear").count())) break;
+            }
+
             await page.setViewportSize({ width: 390, height: 844 });
             await page.reload({ waitUntil: "domcontentloaded" });
             await page.waitForSelector("#roll", { timeout: 60000 });
