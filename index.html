@@ -766,7 +766,7 @@ body.is-running .view-intro{display:none!important;}
   <div class="brand">Лотерея<span>·</span>рождения</div>
   <div class="live">
     <span>В мире рождается около <b>4,19</b>/сек · с открытия: <b id="born">0</b></span>
-    <button class="icon-btn" id="snd" aria-pressed="false" aria-label="Включить звук" title="Включить звук">♪</button>
+    <button class="icon-btn" id="lang" aria-pressed="false" title="Switch language">EN</button><button class="icon-btn" id="snd" aria-pressed="false" aria-label="Включить музыку" title="Включить музыку">♫</button>
   </div>
 </header>
 <nav class="top-nav" aria-label="Разделы игры" role="tablist">
@@ -946,12 +946,57 @@ function pickWeighted(){var r=rnd()*D.reduce(function(s,c){return s+c.births;},0
 function oneIn(c){return 100/c.share;}
 
 /* ---------- Sound ---------- */
-var ac=null,soundOn=false;
+var ac=null,soundOn=false,musicOn=false,musicNodes=[],lang="ru";
+function stopAmbient(){musicNodes.forEach(function(n){try{n.stop();}catch(e){}try{n.disconnect();}catch(e){}});musicNodes=[];}
+function startAmbient(){
+  if(!ac||!soundOn||!musicOn)return;
+  stopAmbient();
+  // Original, gentle ambient arpeggio synthesized locally; no external audio or downloads.
+  var master=ac.createGain();master.gain.value=.018;master.connect(ac.destination);musicNodes.push(master);
+  var notes=[130.81,164.81,196,261.63,196,164.81],idx=0;
+  function note(){
+    if(!musicOn||!soundOn||!ac)return;
+    var o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter(),t=ac.currentTime;
+    o.type="sine";o.frequency.value=notes[idx++%notes.length];f.type="lowpass";f.frequency.value=700;
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.18,t+.8);g.gain.exponentialRampToValueAtTime(.0001,t+3.8);
+    o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+4);musicNodes.push(o);musicNodes.push(g);musicNodes.push(f);
+    setTimeout(note,1800);
+  }note();
+}
 $("snd").onclick=function(){
-  soundOn=!soundOn;$("snd").setAttribute("aria-pressed",soundOn);$("snd").setAttribute("aria-label",soundOn?"Выключить звук":"Включить звук");$("snd").title=soundOn?"Выключить звук":"Включить звук";
+  soundOn=!soundOn;
   if(soundOn&&!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)();}catch(e){ac=null;soundOn=false;}}
-  if(soundOn)beep(660,.1,"sine",.04);
+  musicOn=soundOn;
+  $("snd").setAttribute("aria-pressed",soundOn);$("snd").setAttribute("aria-label",soundOn?"Выключить музыку":"Включить музыку");$("snd").title=soundOn?"Выключить музыку":"Включить музыку";
+  if(soundOn){beep(660,.1,"sine",.04);startAmbient();}else stopAmbient();
 };
+var EN_TEXT={
+"🎲 Играть":"🎲 Play","↔ Сравнить страны":"↔ Compare countries","▦ Статистика":"▦ Statistics","🌍 Все страны":"🌍 All countries","ⓘ Справка":"ⓘ Guide",
+"Интерактивный глобус":"Interactive globe","В какой точке Земли начнётся ваша следующая жизнь?":"Where on Earth will your next life begin?",
+"Выберите старт":"Choose a starting point","Проживите годы":"Live through the years","Сравните результат":"Compare the outcome",
+"Бросить жребий":"Roll the dice","Начать жизнь →":"Start life →","Или выбрать":"Or choose","Сравнить с":"Compare with",
+"Страна":"Country","Сравнить страны":"Compare countries","Статистика":"Statistics","Все страны":"All countries","Справка":"Guide",
+"Шаг 1 · Рождение":"Step 1 · Birth","Где начнётся жизнь?":"Where will life begin?","По рождаемости":"By birth rate","Все равны":"Equal odds",
+"Смешанный":"Balanced","Технологический":"Technology","Климатический":"Climate","Мир после 2026 года":"The world after 2026",
+"Выберите страну на глобусе или бросьте жребий.":"Select a country on the globe or roll the dice.",
+"Нажмите на страну, чтобы выбрать её.":"Click a country to select it.","Сброс":"Reset","Включить музыку":"Enable music","Выключить музыку":"Mute music"
+};
+function applyLanguage(){
+  document.documentElement.lang=lang;
+  $("lang").textContent=lang==="ru"?"EN":"RU";$("lang").setAttribute("aria-pressed",lang==="en");
+  document.querySelectorAll(".top-nav button,.globe-tools-label,.view-intro h1,.how b,#roll,#go,.panel .step,.panel h2,.panel .panel-empty").forEach(function(el){
+    if(!el.dataset.ruText)el.dataset.ruText=el.textContent;
+    var ru=el.dataset.ruText;
+    el.textContent=lang==="en"?(EN_TEXT[ru]||ru):ru;
+  });
+  document.querySelectorAll(".hint,.globe-help,.view-intro .lead,.how li").forEach(function(el){
+    if(!el.dataset.ruHtml)el.dataset.ruHtml=el.innerHTML;
+    if(lang==="ru")el.innerHTML=el.dataset.ruHtml;
+    else {var html=el.dataset.ruHtml;Object.keys(EN_TEXT).forEach(function(k){html=html.split(k).join(EN_TEXT[k]);});el.innerHTML=html;}
+  });
+}
+$("lang").onclick=function(){lang=lang==="ru"?"en":"ru";applyLanguage();};
+
 function beep(f,d,type,v,slide){
   if(!soundOn||!ac)return;
   try{
@@ -1303,7 +1348,7 @@ function draw(){
       if(p.z>0){if(!open){ctx.moveTo(px,py);open=true;}else ctx.lineTo(px,py);last={x:px,y:py};}else open=false;}
     ctx.globalAlpha=.85;ctx.stroke();ctx.globalAlpha=1;
     if(last){ctx.fillStyle=acc;ctx.beginPath();ctx.arc(last.x,last.y,6*K,0,7);ctx.fill();}
-    if(arc.prog<1)arc.prog=Math.min(1,arc.prog+0.014);
+    if(arc.prog<1)arc.prog=Math.min(1,arc.prog+0.026);
   }
   if(hover){var h=(LAND.some(function(g){return g.iso===hover.iso&&g.locator;}))?locatorPointFor(hover):proj(hover.lat,hover.lon);if(h.z>0.02){ctx.strokeStyle=css("--fg");ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(h.x,h.y,16*K,0,7);ctx.stroke();}}
   if(selected){var sp=(LAND.some(function(g){return g.iso===selected.iso&&g.locator;}))?locatorPointFor(selected):proj(selected.lat,selected.lon);if(sp.z>0.02){
@@ -1438,7 +1483,24 @@ function renderStart(){
   panel.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){mode=b.dataset.m;renderStart();};});
   panel.querySelectorAll("[data-path]").forEach(function(b){b.onclick=function(){selectedFuturePath=b.dataset.path;renderStart();};});
   panel.querySelectorAll("[data-e]").forEach(function(b){b.onclick=function(){setEra(+b.dataset.e);renderStart();renderTrends();renderTable();renderFacts();};});
-  $("roll").onclick=function(){var c=mode==="real"?pickWeighted():D[Math.floor(rnd()*D.length)];choose(c,true);sBirth();};
+  $("roll").onclick=function(){
+    var finalCountry=mode==="real"?pickWeighted():D[Math.floor(rnd()*D.length)];
+    var button=$("roll");if(button){button.disabled=true;button.textContent=lang==="en"?"Rolling…":"Перебор…";}
+    var hops=9,step=0,previous={lat:tilt,lon:rotLon};
+    function rollHop(){
+      var c=step===hops?finalCountry:D[Math.floor(rnd()*D.length)];
+      var next={lat:c.lat,lon:c.lon};
+      arc={a:previous,b:next,prog:0};
+      targetLon=c.lon;auto=false;selected=c;tcIdx=c.i;
+      burst(c,css("--accent"),step===hops?22:5);
+      if(step===hops){renderStart();sBirth();var b=$("roll");if(b){b.disabled=false;b.textContent=lang==="en"?"Roll the dice":"Бросить жребий";}renderTrends();return;}
+      if(!life)renderStart();
+      if(button){button.disabled=true;button.textContent=(lang==="en"?"Drawing ":"Жребий: ")+(step+1)+"/"+hops;}
+      previous=next;step++;
+      setTimeout(rollHop,Math.max(95,330-step*23));
+    }
+    rollHop();
+  };
   $("pick").onchange=function(e){var i=+e.target.value;if(i>=0)choose(D[i],true);};
   $("cmp").onchange=function(e){compareIdx=+e.target.value;renderTrends();};
   var go=$("go");if(go)go.onclick=function(){startLife(selected);};
@@ -4638,7 +4700,7 @@ function renderTable(){
 }
 
 renderTable();renderFacts();renderTrends();renderStart();
-showView("play");
+showView("play");applyLanguage();
 setZoom(1);
 try{
   var _countryAudit={playableCountries:D.length,uniqueIso:new Set(D.map(function(c){return c.iso;})).size,mappedCountries:LAND.length,mappedUniqueIso:new Set(LAND.map(function(c){return c.iso;})).size,profileCountries:Object.keys(CF).length,minCountryEvents:Math.min.apply(null,Object.keys(CF).map(function(k){return CF[k].length;})),maxCountryEvents:Math.max.apply(null,Object.keys(CF).map(function(k){return CF[k].length;})),eraCards:Object.keys(ERA_POOL).reduce(function(o,k){o[k]=ERA_POOL[k].length;return o;},{})};
