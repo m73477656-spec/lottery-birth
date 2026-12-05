@@ -854,7 +854,7 @@ body.is-running .view-intro{display:none!important;}
 var $=function(id){return document.getElementById(id);};
 var REDUCED=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
-function fmt(n,d){return n.toLocaleString(typeof lang!=="undefined"&&lang==="en"?"en-US":"ru-RU",{maximumFractionDigits:d==null?0:d,minimumFractionDigits:d||0});}
+function fmt(n,d){var english=(typeof lang!=="undefined"&&lang==="en")||(document.documentElement&&document.documentElement.lang==="en");return n.toLocaleString(english?"en-US":"ru-RU",{maximumFractionDigits:d==null?0:d,minimumFractionDigits:d||0});}
 function money(n){return "$"+fmt(Math.round(n/10)*10);}
 function yw(n){var a=n%10,b=n%100;if(a===1&&b!==11)return"год";if(a>=2&&a<=4&&(b<10||b>=20))return"года";return"лет";}
 
@@ -1512,6 +1512,7 @@ function applyLanguageSubtree(root){
 languageObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
 $("lang").onclick=function(){
   lang=lang==="ru"?"en":"ru";
+  applyLanguage();
   if(typeof renderTable==="function")renderTable();
   if(typeof renderFacts==="function")renderFacts();
   if(typeof renderTrends==="function")renderTrends();
@@ -1591,7 +1592,7 @@ var LAYERS=[
  {k:"births",l:"Рождения",f:function(c){return "hsl(175,55%,"+(36+Math.min(28,Math.sqrt(c.share)*13))+"%)";},lo:"мало",hi:"много",g:"linear-gradient(90deg,hsl(175,55%,38%),hsl(175,55%,65%))",v:function(c){return fmt(c.share,2)+"%";}},
  {k:"le",l:"Жизнь",f:function(c){return "hsl("+Math.round(clamp((c.le-52)/(86-52),0,1)*130)+",65%,55%)";},lo:"52",hi:"86 лет",g:"linear-gradient(90deg,hsl(0,65%,55%),hsl(65,65%,55%),hsl(130,65%,55%))",v:function(c){return fmt(c.le)+" лет";}},
  {k:"ppp",l:"Доход",f:function(c){return "hsl("+Math.round(250-c.w*210)+",65%,58%)";},lo:"$1.5k",hi:"$80k",g:"linear-gradient(90deg,hsl(250,65%,58%),hsl(140,65%,58%),hsl(40,65%,58%))",v:function(c){return money(c.ppp);}},
- {k:"trend",l:"Тренд",f:function(c){var m=clamp(Math.abs(c.br)/3,0,1);return c.br<0?"hsl(8,"+Math.round(50+40*m)+"%,"+Math.round(65-12*m)+"%)":"hsl(170,"+Math.round(45+35*m)+"%,"+Math.round(62-12*m)+"%)";},lo:"падает",hi:"растёт",g:"linear-gradient(90deg,hsl(8,90%,52%),hsl(0,0%,60%),hsl(170,80%,50%))",v:function(c){return (c.br>0?"+":"")+fmt(c.br,1)+(typeof lang!=="undefined"&&lang==="en"?"%/yr":"%/г");}}
+ {k:"trend",l:"Тренд",f:function(c){var m=clamp(Math.abs(c.br)/3,0,1);return c.br<0?"hsl(8,"+Math.round(50+40*m)+"%,"+Math.round(65-12*m)+"%)":"hsl(170,"+Math.round(45+35*m)+"%,"+Math.round(62-12*m)+"%)";},lo:"падает",hi:"растёт",g:"linear-gradient(90deg,hsl(8,90%,52%),hsl(0,0%,60%),hsl(170,80%,50%))",v:function(c){return (c.br>0?"+":"")+fmt(c.br,1)+(((typeof lang!=="undefined"&&lang==="en")||(document.documentElement&&document.documentElement.lang==="en"))?"%/yr":"%/г");}}
 ];
 var layer=0;
 function renderLayers(){
@@ -2030,7 +2031,7 @@ function countryInfo(c){
   var status=c.status==="observer"?"Государство-наблюдатель ООН":c.status==="special"?(c.iso==="XKX"?"Частично признанное государство":"Особый международный статус"):"Государство — член ООН";
   var source=c.dataSource==="modeled"?"Демографические показатели смоделированы":"Базовые показатели округлены";
   return '<div class="kv"><div><small>Шанс</small><b>1 из '+fmt(Math.round(oneIn(c)))+'</b></div><div><small>Жизнь</small><b>'+fmt(c.le)+' лет</b></div><div><small>ВВП/душу</small><b>'+money(c.ppp)+'</b></div></div>'+
-    '<div class="tags"><span class="tag sea">'+c.region+'</span><span class="tag">'+status+'</span><span class="tag '+(c.br>0.3?"good":c.br<-0.3?"bad":"")+'">рождения '+(c.br>0?"+":"")+fmt(c.br,1)+(typeof lang!=="undefined"&&lang==="en"?"%/yr":"%/г")+'</span>'+c.hz.map(function(h){return '<span class="tag bad">'+HZL[h]+'</span>';}).join("")+'</div>'+
+    '<div class="tags"><span class="tag sea">'+c.region+'</span><span class="tag">'+status+'</span><span class="tag '+(c.br>0.3?"good":c.br<-0.3?"bad":"")+'">рождения '+(c.br>0?"+":"")+fmt(c.br,1)+(((typeof lang!=="undefined"&&lang==="en")||(document.documentElement&&document.documentElement.lang==="en"))?"%/yr":"%/г")+'</span>'+c.hz.map(function(h){return '<span class="tag bad">'+HZL[h]+'</span>';}).join("")+'</div>'+
     '<p class="note">'+safeText(source)+(c.capital?' · Столица: '+safeText(c.capital):'')+'.</p>';
 }
 function choose(c,spin){
@@ -5232,7 +5233,7 @@ function renderTable(){
   var maxS=D.reduce(function(m,c){return Math.max(m,c.share);},0);
   var rows=D.slice().sort(function(a,b){var x=sortKey==="oneIn"?oneIn(a):a[sortKey],y=sortKey==="oneIn"?oneIn(b):b[sortKey];return typeof x==="string"?x.localeCompare(y,"ru")*sortDir:(x-y)*sortDir;});
   document.querySelector("#tbl thead").innerHTML="<tr>"+cols.map(function(c){var active=c[0]===sortKey,arrow=active?(sortDir<0?" ↓":" ↑"):"";return '<th scope="col" data-k="'+c[0]+'"'+(active?' aria-sort="'+(sortDir<0?"descending":"ascending")+'"':"")+'><button type="button" class="sort-head" data-k="'+c[0]+'" aria-label="Сортировать по: '+c[1]+'">'+c[1]+arrow+'</button></th>';}).join("")+"</tr>";
-  document.querySelector("#tbl tbody").innerHTML=rows.map(function(c){var st=c.status==="observer"?" · наблюдатель":c.status==="special"?" · особый статус":"";return '<tr data-i="'+c.i+'"><td>'+safeText(c.name)+'<span style="color:var(--muted);font-size:10px">'+st+'</span></td><td><span class="share" style="width:'+Math.max(2,c.share/maxS*50)+'px"></span>'+fmt(c.share,2)+'%</td><td>'+fmt(c.le)+'</td><td>'+fmt(c.ppp)+'</td><td>'+fmt(Math.round(oneIn(c)))+'</td><td class="'+(c.br>0?"up":"dn")+'">'+(c.br>0?"▲":"▼")+fmt(Math.abs(c.br),1)+(typeof lang!=="undefined"&&lang==="en"?"%/yr":"%/г")+'</td></tr>';}).join("");
+  document.querySelector("#tbl tbody").innerHTML=rows.map(function(c){var st=c.status==="observer"?" · наблюдатель":c.status==="special"?" · особый статус":"";return '<tr data-i="'+c.i+'"><td>'+safeText(c.name)+'<span style="color:var(--muted);font-size:10px">'+st+'</span></td><td><span class="share" style="width:'+Math.max(2,c.share/maxS*50)+'px"></span>'+fmt(c.share,2)+'%</td><td>'+fmt(c.le)+'</td><td>'+fmt(c.ppp)+'</td><td>'+fmt(Math.round(oneIn(c)))+'</td><td class="'+(c.br>0?"up":"dn")+'">'+(c.br>0?"▲":"▼")+fmt(Math.abs(c.br),1)+(((typeof lang!=="undefined"&&lang==="en")||(document.documentElement&&document.documentElement.lang==="en"))?"%/yr":"%/г")+'</td></tr>';}).join("");
   document.querySelectorAll("#tbl .sort-head").forEach(function(btn){btn.onclick=function(){var k=btn.dataset.k;if(k===sortKey)sortDir*=-1;else{sortKey=k;sortDir=k==="name"?1:-1;}renderTable();};});
   var tableRows=Array.prototype.slice.call(document.querySelectorAll("#tbl tbody tr"));
   function pickTableRow(tr){var country=D[+tr.dataset.i];if(country){choose(country,true);showView("play");}}
