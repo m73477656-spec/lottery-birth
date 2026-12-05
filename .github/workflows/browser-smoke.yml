@@ -1,0 +1,129 @@
+name: Browser smoke test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - ".github/workflows/browser-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lottery-birth-browser-smoke
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install Playwright
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Wait for this commit to reach GitHub Pages
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          URL="https://m73477656-spec.github.io/lottery-birth/?smoke=${SHA}"
+          for attempt in $(seq 1 90); do
+            curl -fsSL "$URL" -o /tmp/published.html || true
+            if grep -q 'window.__LOTTERY_EVENTS_READY__=false' /tmp/published.html; then
+              echo "GitHub Pages is serving ${SHA}"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Timed out waiting for the commit to be published"
+          exit 1
+      - name: Test real browser behavior
+        run: |
+          cat > smoke.mjs <<'EOF'
+          import { chromium } from "playwright";
+
+          const url = "https://m73477656-spec.github.io/lottery-birth/?smoke=" + process.env.GITHUB_SHA;
+          const browser = await chromium.launch({ headless: true });
+          const errors = [];
+          const diagnostics = [];
+
+          try {
+            const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
+            page.on("pageerror", error => errors.push(error.stack || String(error)));
+            page.on("console", message => {
+              if (message.type() === "error") diagnostics.push(message.text());
+            });
+
+            const response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 60000 });
+            if (!response || !response.ok()) throw new Error("Page response is not OK: " + (response && response.status()));
+
+            await page.waitForSelector("#roll", { timeout: 60000 });
+            await page.waitForFunction(() => document.readyState === "complete");
+            await page.waitForFunction(() => window.__LOTTERY_EVENTS_READY__ === true, { timeout: 60000 });
+
+            const initial = await page.evaluate(() => {
+              const globe = document.querySelector("#globe");
+              const rect = globe?.getBoundingClientRect();
+              return {
+                title: document.title,
+                scriptCount: document.scripts.length,
+                globeTag: globe?.tagName,
+                canvasSize: globe ? [globe.width, globe.height] : null,
+                globeRect: rect ? [rect.width, rect.height] : null,
+                countryCount: document.querySelector("#n")?.textContent,
+                panelText: document.querySelector("#panel")?.innerText.slice(0, 500),
+                diceButton: !!document.querySelector("#roll"),
+                layerButtons: document.querySelectorAll("#layers button").length,
+                eventsReady: window.__LOTTERY_EVENTS_READY__
+              };
+            });
+            console.log("INITIAL", JSON.stringify(initial));
+
+            if (initial.globeTag !== "CANVAS") throw new Error("Globe is not a canvas");
+            if (!initial.globeRect || initial.globeRect[0] < 200 || initial.globeRect[1] < 200) throw new Error("Globe has no visible size");
+            if (initial.countryCount !== "197") throw new Error("Country count is not 197");
+            if (!initial.panelText || !initial.diceButton) throw new Error("Start panel was not rendered");
+
+            await page.locator("#roll").click();
+            await page.waitForFunction(() => !!document.querySelector("#go"), { timeout: 30000 });
+            const rolled = await page.locator("#panel").innerText();
+            console.log("ROLL_RESULT", rolled.slice(0, 400));
+            if (!rolled.includes("Начать жизнь")) throw new Error("Dice roll did not produce a country/start action");
+
+            await page.locator("#go").click();
+            await page.waitForSelector("#nextYear", { timeout: 30000 });
+            const beforeAge = await page.locator("#age").innerText();
+            await page.locator("#nextYear").click();
+            await page.waitForFunction(() => document.querySelector("#age")?.textContent.trim() === "1", { timeout: 15000 });
+            const afterAge = await page.locator("#age").innerText();
+            console.log("YEAR_ADVANCE", JSON.stringify({ beforeAge, afterAge }));
+
+            await page.setViewportSize({ width: 390, height: 844 });
+            await page.reload({ waitUntil: "domcontentloaded" });
+            await page.waitForSelector("#roll", { timeout: 60000 });
+            const mobile = await page.locator("#globe").evaluate(el => {
+              const r = el.getBoundingClientRect();
+              return { tag: el.tagName, width: r.width, height: r.height };
+            });
+            console.log("MOBILE", JSON.stringify(mobile));
+            if (mobile.width < 250 || mobile.height < 250) throw new Error("Mobile globe size is too small");
+
+            if (errors.length) throw new Error("Browser JavaScript errors:\\n" + errors.join("\\n"));
+            console.log("PASS: initial render, globe, country data, dice roll, start life, next year, mobile layout");
+            if (diagnostics.length) console.log("CONSOLE_DIAGNOSTICS", JSON.stringify(diagnostics.slice(0, 20)));
+          } catch (error) {
+            console.error("FAIL", error && error.stack || String(error));
+            console.error("PAGE_ERRORS", JSON.stringify(errors));
+            console.error("CONSOLE_DIAGNOSTICS", JSON.stringify(diagnostics.slice(0, 40)));
+            process.exitCode = 1;
+          } finally {
+            await browser.close();
+          }
+          EOF
+          GITHUB_SHA="${GITHUB_SHA}" node smoke.mjs
