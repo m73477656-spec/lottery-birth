@@ -121,7 +121,7 @@ jobs:
             if (englishInitial.lang !== "en" || englishInitial.saved !== "en") {
               throw new Error("English mode or saved language preference was not applied");
             }
-            if (/[\\u0400-\\u04FF]/.test(englishInitial.visibleText)) {
+            if (/[\u0400-\u04FF]/.test(englishInitial.visibleText)) {
               throw new Error("Cyrillic text remains visible after switching to English");
             }
 
@@ -146,7 +146,7 @@ jobs:
             });
             await page.waitForFunction(() => {
               const probe = document.querySelector("#translation-probe");
-              return probe && probe.innerText && !/[\\u0400-\\u04FF]/.test(probe.innerText);
+              return probe && probe.innerText && !/[\u0400-\u04FF]/.test(probe.innerText);
             }, { timeout: 10000 });
             const translatedProbe = await page.locator("#translation-probe").innerText();
             console.log("DYNAMIC_TRANSLATION", translatedProbe);
@@ -178,7 +178,7 @@ jobs:
               title: document.title,
               visibleText: document.body.innerText
             }));
-            if (persisted.saved !== "en" || /[\\u0400-\\u04FF]/.test(persisted.visibleText)) {
+            if (persisted.saved !== "en" || /[\u0400-\u04FF]/.test(persisted.visibleText)) {
               throw new Error("English localization did not survive reload cleanly");
             }
             console.log("LANGUAGE_PERSISTENCE", JSON.stringify({
@@ -192,7 +192,7 @@ jobs:
             await page.locator("#roll").click();
             await page.waitForFunction(() => !!document.querySelector("#go"), { timeout: 30000 });
             const rolledEnglish = await page.locator("#panel").innerText();
-            if (/[\\u0400-\\u04FF]/.test(rolledEnglish)) {
+            if (/[\u0400-\u04FF]/.test(rolledEnglish)) {
               throw new Error("Russian text appeared in the English country/start panel: " + rolledEnglish);
             }
             await page.locator("#go").click();
@@ -205,7 +205,7 @@ jobs:
                 await page.waitForTimeout(120);
               }
               const liveText = await page.locator("#panel").innerText();
-              if (/[\\u0400-\\u04FF]/.test(liveText)) {
+              if (/[\u0400-\u04FF]/.test(liveText)) {
                 throw new Error("Russian text appeared in generated English gameplay at iteration " + year + ": " + liveText);
               }
               if (!(await page.locator("#nextYear").count())) break;
